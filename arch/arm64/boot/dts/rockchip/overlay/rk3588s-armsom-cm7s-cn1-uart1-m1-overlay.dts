@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+#include "rk3588-armsom-uart1-m1.dts"
+
+/ {
+	metadata {
+		title = "uart1-m1";
+		category = "misc";
+		compatible = "rockchip,rk3588s-armsom-cm7s-io";
+		exclusive = "uart1", "GPIO1_B6", "GPIO1_B7";
+		description = "TX on CN1-41, RX on CN1-45. Use a carrier that routes these pins as UART. The stock IO board loads both lines with camera clock dividers.";
+	};
+};

@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+#include "rk3588-armsom-can2-m1.dts"
+
+/ {
+	metadata {
+		title = "can2-m1";
+		category = "misc";
+		compatible = "rockchip,rk3588s-armsom-cm7s-io";
+		exclusive = "can2", "GPIO0_D5", "GPIO0_D4";
+		description = "TX on CN3-77/J12-25, RX on CN3-81/J12-24. Disconnect the camera. Use a separately powered CAN transceiver with 1.8 V logic. J12 has 2.2k pull-ups.";
+	};
+};

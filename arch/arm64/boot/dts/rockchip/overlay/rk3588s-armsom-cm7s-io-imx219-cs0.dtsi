@@ -1,0 +1,216 @@
+#include <dt-bindings/pinctrl/rockchip.h>
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/power/rk3588-power.h>
+
+/ {
+	metadata {
+		category = "camera";
+		compatible = "rockchip,rk3588s-armsom-cm7s-io";
+		exclusive = "camera-j25", "i2c4", "GPIO1_A3", "GPIO1_A2", "GPIO3_C0";
+	};
+
+	fragment@0 {
+		target-path = "/";
+		__overlay__ {
+			/* J25 pin 12 is isolated by unpopulated R342 on CM7s IO v1.0. */
+			j25_xvclk: camera-j25-clock {
+				compatible = "fixed-clock";
+				#clock-cells = <0>;
+				clock-frequency = <24000000>;
+			};
+
+			vcc_mipidphy0: vcc-mipi-dphy0 {
+				compatible = "regulator-fixed";
+				regulator-name = "vcc_mipidphy0";
+				regulator-min-microvolt = <1800000>;
+				regulator-max-microvolt = <1800000>;
+				gpios = <&gpio3 RK_PC0 GPIO_ACTIVE_HIGH>;
+				regulator-always-on;
+				regulator-boot-on;
+				enable-active-high;
+				vin-supply = <&vcc_3v3_s3>;
+				regulator-state-mem {
+					regulator-off-in-suspend;
+				};
+			};
+		};
+	};
+
+	fragment@1 {
+		target = <&i2c4>;
+		__overlay__ {
+			status = "okay";
+			pinctrl-names = "default";
+			pinctrl-0 = <&i2c4m3_xfer>;
+		};
+	};
+
+	fragment@2 {
+		target = <&mipi_dcphy0>;
+		__overlay__ {
+			status = "okay";
+		};
+	};
+
+	fragment@3 {
+		target = <&csi2_dcphy0>;
+		__overlay__ {
+			status = "okay";
+
+			ports {
+				#address-cells = <1>;
+				#size-cells = <0>;
+				port@0 {
+					reg = <0>;
+					#address-cells = <1>;
+					#size-cells = <0>;
+
+					mipidcphy0_in_ucam0: endpoint@0 {
+						reg = <0>;
+						remote-endpoint = <&imx219_out>;
+						data-lanes = <1 2>;
+					};
+				};
+				port@1 {
+					reg = <1>;
+					#address-cells = <1>;
+					#size-cells = <0>;
+
+					csidcphy0_out: endpoint@0 {
+						reg = <0>;
+						remote-endpoint = <&mipi0_csi2_input>;
+					};
+				};
+			};
+		};
+	};
+
+	fragment@4 {
+		target = <&mipi0_csi2>;
+		__overlay__ {
+			status = "okay";
+
+			ports {
+				#address-cells = <1>;
+				#size-cells = <0>;
+
+				port@0 {
+					reg = <0>;
+					#address-cells = <1>;
+					#size-cells = <0>;
+
+					mipi0_csi2_input: endpoint@1 {
+						reg = <1>;
+						remote-endpoint = <&csidcphy0_out>;
+					};
+				};
+
+				port@1 {
+					reg = <1>;
+					#address-cells = <1>;
+					#size-cells = <0>;
+
+					mipi0_csi2_output: endpoint@0 {
+						reg = <0>;
+						remote-endpoint = <&cif_mipi_in0>;
+					};
+				};
+			};
+		};
+	};
+
+	fragment@5 {
+		target = <&rkcif>;
+		__overlay__ {
+			status = "okay";
+		};
+	};
+
+	fragment@6 {
+		target = <&rkcif_mipi_lvds>;
+		__overlay__ {
+			status = "okay";
+
+			port {
+				cif_mipi_in0: endpoint {
+					remote-endpoint = <&mipi0_csi2_output>;
+				};
+			};
+		};
+	};
+
+	fragment@7 {
+		target = <&rkcif_mipi_lvds_sditf>;
+		__overlay__ {
+			status = "okay";
+
+			port {
+				mipi_lvds_sditf: endpoint {
+					remote-endpoint = <&isp0_vir0>;
+				};
+			};
+		};
+	};
+
+	fragment@8 {
+		target = <&rkcif_mmu>;
+		__overlay__ {
+			status = "okay";
+		};
+	};
+
+	fragment@9 {
+		target = <&rkisp0>;
+		__overlay__ {
+			status = "okay";
+		};
+	};
+
+	fragment@10 {
+		target = <&isp0_mmu>;
+		__overlay__ {
+			status = "okay";
+		};
+	};
+
+	fragment@11 {
+		target = <&rkisp0_vir0>;
+		__overlay__ {
+			status = "okay";
+
+			port {
+				#address-cells = <1>;
+				#size-cells = <0>;
+
+				isp0_vir0: endpoint@0 {
+					reg = <0>;
+					remote-endpoint = <&mipi_lvds_sditf>;
+				};
+			};
+		};
+	};
+};
+
+&imx219 {
+	compatible = "sony,imx219";
+	status = "okay";
+	clocks = <&j25_xvclk>;
+	clock-names = "xvclk";
+	VANA-supply = <&vcc_3v3_s0>;
+	VDIG-supply = <&vcc_3v3_s0>;
+	VDDL-supply = <&vcc_3v3_s0>;
+	power-domains = <&power RK3588_PD_VI>;
+	avdd-supply = <&vcc_mipidphy0>;
+	rockchip,camera-module-index = <1>;
+	rockchip,camera-module-facing = "back";
+	rockchip,camera-module-name = "rpi-camera-v2";
+	rockchip,camera-module-lens-name = "default";
+	port {
+		imx219_out: endpoint {
+			remote-endpoint = <&mipidcphy0_in_ucam0>;
+			data-lanes = <1 2>;
+			clock-noncontinuous;
+			link-frequencies = /bits/ 64 <456000000>;
+		};
+	};
+};

@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/dts-v1/;
+/plugin/;
+
+/ {
+	metadata {
+		title = "i2c7-m2";
+		category = "misc";
+		compatible = "rockchip,rk3588s-armsom-cm7s-io";
+		exclusive = "i2c7", "GPIO3_D2", "GPIO3_D3";
+		description = "SCL on CN3-28, SDA on CN3-40. Use a custom carrier with pull-ups to 1.8 V. The standard IO board has no external port for these pins.";
+	};
+};
+
+&i2c7 {
+	status = "okay";
+	pinctrl-names = "default";
+	pinctrl-0 = <&i2c7m2_xfer>;
+};

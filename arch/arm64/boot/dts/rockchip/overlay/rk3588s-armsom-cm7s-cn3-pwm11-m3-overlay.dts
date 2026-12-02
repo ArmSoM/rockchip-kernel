@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/dts-v1/;
+/plugin/;
+
+/ {
+	metadata {
+		title = "pwm11-m3";
+		category = "misc";
+		compatible = "rockchip,rk3588s-armsom-cm7s-io";
+		exclusive = "pwm11", "GPIO3_D5";
+		description = "PWM on CN3-26, 1.8 V. A custom carrier must expose this pin. The standard IO board has no external port for it.";
+	};
+};
+
+&pwm11 {
+	status = "okay";
+	pinctrl-names = "active";
+	pinctrl-0 = <&pwm11m3_pins>;
+};

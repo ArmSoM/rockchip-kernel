@@ -1,0 +1,34 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/dts-v1/;
+/plugin/;
+
+/ {
+	metadata {
+		title = "hdmi-disabled";
+		category = "display";
+		compatible = "rockchip,rk3588s-armsom-cm7s-io";
+		exclusive = "hdmi";
+		description = "Disable video and audio on HDMI J18. HDMI0 runs via CN2, with DDC on CN2-99/100 and hot-plug detection on CN1-38.";
+	};
+};
+
+/* The display subsystem uses the HDMI PHY PLL as a clock provider. */
+&hdmi0 {
+	status = "disabled";
+};
+
+&hdmi0_in_vp0 {
+	status = "disabled";
+};
+
+&route_hdmi0 {
+	status = "disabled";
+};
+
+&hdmi0_sound {
+	status = "disabled";
+};
+
+&i2s5_8ch {
+	status = "disabled";
+};

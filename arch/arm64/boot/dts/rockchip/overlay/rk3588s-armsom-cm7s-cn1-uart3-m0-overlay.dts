@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+#include "rk3588-armsom-uart3-m0.dts"
+
+/ {
+	metadata {
+		title = "uart3-m0";
+		category = "misc";
+		compatible = "rockchip,rk3588s-armsom-cm7s-io";
+		exclusive = "uart3", "GPIO1_C0", "GPIO1_C1";
+		description = "RX on CN1-24, TX on CN1-26.";
+	};
+};

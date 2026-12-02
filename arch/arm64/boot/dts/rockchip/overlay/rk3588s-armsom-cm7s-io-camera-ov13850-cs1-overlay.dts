@@ -7,6 +7,14 @@
 #include <dt-bindings/pinctrl/rockchip.h>
 
 / {
+	metadata {
+		title = "armsom-camera-m1 (ov13850-cs1)";
+		category = "camera";
+		compatible = "rockchip,rk3588s-armsom-cm7s-io";
+		exclusive = "camera-j12", "i2c1", "GPIO0_D4", "GPIO0_D5", "GPIO1_B6", "GPIO3_C1", "GPIO3_A6";
+		description = "J12 (CAM1) uses CSI via CN2, MCLK via CN1-41 and I2C1 at 0x10 via CN3-77/81. Power enable and reset use CN3-50/52. Can run with J25.";
+	};
+
 	fragment@0 {
 		target-path = "/";
 		__overlay__ {

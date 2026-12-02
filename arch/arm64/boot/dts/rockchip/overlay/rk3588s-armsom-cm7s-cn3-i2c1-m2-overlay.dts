@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+#include "rk3588-armsom-i2c1-m2.dts"
+
+/ {
+	metadata {
+		title = "i2c1-m2";
+		category = "misc";
+		compatible = "rockchip,rk3588s-armsom-cm7s-io";
+		exclusive = "i2c1", "GPIO0_D5", "GPIO0_D4";
+		description = "SDA on CN3-77/J12-25, SCL on CN3-81/J12-24. J12 has 2.2k pull-ups to 1.8 V. Disconnect the camera and power the external I2C device separately.";
+	};
+};

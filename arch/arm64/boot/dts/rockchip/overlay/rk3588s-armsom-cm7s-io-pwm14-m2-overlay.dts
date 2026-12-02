@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+#include "rk3588-armsom-pwm14-m2.dts"
+
+/ {
+	metadata {
+		title = "pwm14-m2";
+		category = "misc";
+		compatible = "rockchip,rk3588s-armsom-cm7s-io";
+		exclusive = "pwm14", "GPIO1_D6";
+		description = "PWM on J4-5.";
+	};
+};

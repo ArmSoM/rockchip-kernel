@@ -1,0 +1,45 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/dts-v1/;
+/plugin/;
+
+/ {
+	metadata {
+		title = "dp-disabled";
+		category = "display";
+		compatible = "rockchip,rk3588s-armsom-cm7s-io";
+		exclusive = "dp";
+		description = "Disable DisplayPort video and audio on USB-C J20. DP lanes and AUX (CN3-7/9) run via CN3. USB remains available.";
+	};
+};
+
+&dp0 {
+	status = "disabled";
+};
+
+&dp0_in_vp1 {
+	status = "disabled";
+};
+
+&route_dp0 {
+	status = "disabled";
+};
+
+&dp0_sound {
+	status = "disabled";
+};
+
+&spdif_tx2 {
+	status = "disabled";
+};
+
+&usbdp_phy0_dp {
+	status = "disabled";
+};
+
+&usb_con {
+	altmodes {
+		altmode@0 {
+			status = "disabled";
+		};
+	};
+};

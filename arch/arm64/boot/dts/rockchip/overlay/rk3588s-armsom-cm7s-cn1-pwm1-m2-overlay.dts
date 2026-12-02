@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+#include "rk3588-armsom-pwm1-m2.dts"
+
+/ {
+	metadata {
+		title = "pwm1-m2";
+		category = "misc";
+		compatible = "rockchip,rk3588s-armsom-cm7s-io";
+		exclusive = "pwm1", "GPIO1_A3";
+		description = "PWM on CN1-30. Disconnect the J25 camera before repurposing its SCL line.";
+	};
+};

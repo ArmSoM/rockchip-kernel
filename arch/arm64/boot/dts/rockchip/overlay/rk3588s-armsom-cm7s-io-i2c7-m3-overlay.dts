@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+#include "rk3588-armsom-i2c7-m3.dts"
+
+/ {
+	metadata {
+		title = "i2c7-m3";
+		category = "misc";
+		compatible = "rockchip,rk3588s-armsom-cm7s-io";
+		exclusive = "i2c7", "GPIO4_B3", "GPIO4_B2";
+		description = "SDA on J4-33 (CN3-95), SCL on J4-32 (CN3-97).";
+	};
+};

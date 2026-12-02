@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+#include "rk3588-armsom-can1-m1.dts"
+
+/ {
+	metadata {
+		title = "can1-m1";
+		category = "misc";
+		compatible = "rockchip,rk3588s-armsom-cm7s-io";
+		exclusive = "can1", "GPIO4_B2", "GPIO4_B3";
+		description = "RX on J4-32 (CN3-97), TX on J4-33 (CN3-95). An external CAN transceiver is required.";
+	};
+};

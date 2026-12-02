@@ -514,10 +514,9 @@
 };
 
 
+/* PWM14 M0 shares GPIO3_C2 with the onboard Ethernet MDC. */
 &pwm14 {
-	pinctrl-names = "active";
-	pinctrl-0 = <&pwm14m0_pins>;
-	status = "okay";
+	status = "disabled";
 };
 
 &spi0 {

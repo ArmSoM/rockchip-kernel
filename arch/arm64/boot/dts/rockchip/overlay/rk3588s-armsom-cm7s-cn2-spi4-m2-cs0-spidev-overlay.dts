@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+#include "rk3588-armsom-spi4-m2-cs0-spidev.dts"
+
+/ {
+	metadata {
+		title = "spi4-m2-cs0-spidev";
+		category = "misc";
+		compatible = "rockchip,rk3588s-armsom-cm7s-io";
+		exclusive = "spi4", "camera-j25", "GPIO1_A0", "GPIO1_A1", "GPIO1_A2", "GPIO1_A3";
+		description = "3.3 V adapter across J4 and J25 with the camera disconnected. MISO on CN2-2/J4-16, MOSI on CN2-4/J4-18, SCLK on CN1-28/J25-14, CS0 on CN1-30/J25-13. Use a common ground.";
+	};
+
+	fragment@0 {
+		__overlay__ {
+			num-cs = <1>;
+
+			spidev@0 {
+				/* J25 SCLK and CS0 each have a 2.2 kOhm pull-up to 3.3 V. */
+				spi-max-frequency = <1000000>;
+			};
+		};
+	};
+};

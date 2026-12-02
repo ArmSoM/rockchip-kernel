@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+#include "rk3588-armsom-uart6-m1.dts"
+
+/ {
+	metadata {
+		title = "uart6-m1-rtscts";
+		category = "misc";
+		compatible = "rockchip,rk3588s-armsom-cm7s-io";
+		exclusive = "uart6", "camera-j25", "GPIO1_A0", "GPIO1_A1", "GPIO1_A2", "GPIO1_A3";
+		description = "3.3 V UART adapter across J4 and J25 with the camera disconnected. Board RX on CN2-2/J4-16, TX on CN2-4/J4-18, RTSn output on CN1-28/J25-14, CTSn input on CN1-30/J25-13. Use a common ground and enable RTS/CTS on the serial port.";
+	};
+
+	fragment@0 {
+		__overlay__ {
+			pinctrl-0 = <&uart6m1_xfer &uart6m1_rtsn &uart6m1_ctsn>;
+			uart-has-rtscts;
+		};
+	};
+};

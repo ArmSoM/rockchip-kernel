@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+#include "rk3588-armsom-uart6-m1.dts"
+
+/ {
+	metadata {
+		title = "uart6-m1";
+		category = "misc";
+		compatible = "rockchip,rk3588s-armsom-cm7s-io";
+		exclusive = "uart6", "GPIO1_A1", "GPIO1_A0";
+		description = "TX on J4-18 (CN2-4), RX on J4-16 (CN2-2).";
+	};
+};

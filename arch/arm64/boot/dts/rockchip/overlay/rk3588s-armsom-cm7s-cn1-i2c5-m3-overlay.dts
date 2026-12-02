@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+#include "rk3588-armsom-i2c5-m3.dts"
+
+/ {
+	metadata {
+		title = "i2c5-m3";
+		category = "misc";
+		compatible = "rockchip,rk3588s-armsom-cm7s-io";
+		exclusive = "i2c5", "GPIO1_B6", "GPIO1_B7";
+		description = "SCL on CN1-41, SDA on CN1-45. Use a carrier with I2C pull-ups. The stock IO board loads both lines with camera clock dividers.";
+	};
+};

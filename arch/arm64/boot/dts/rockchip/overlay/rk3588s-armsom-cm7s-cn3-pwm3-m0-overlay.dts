@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+#include "rk3588-armsom-pwm3-m0.dts"
+
+/ {
+	metadata {
+		title = "pwm3-m0";
+		category = "misc";
+		compatible = "rockchip,rk3588s-armsom-cm7s-io";
+		exclusive = "pwm3", "GPIO0_D4";
+		description = "PWM on CN3-81/J12-24. Disconnect the camera and supply the external device separately. The signal has a 2.2k pull-up to 1.8 V.";
+	};
+};

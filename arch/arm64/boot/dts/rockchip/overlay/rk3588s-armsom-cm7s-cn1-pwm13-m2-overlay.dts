@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+#include "rk3588-armsom-pwm13-m2.dts"
+
+/ {
+	metadata {
+		title = "pwm13-m2";
+		category = "misc";
+		compatible = "rockchip,rk3588s-armsom-cm7s-io";
+		exclusive = "pwm13", "GPIO1_B7";
+		description = "PWM on CN1-45. Use a carrier that exposes this pin without the CAM2 clock divider. The J23 backlight also uses PWM13.";
+	};
+};

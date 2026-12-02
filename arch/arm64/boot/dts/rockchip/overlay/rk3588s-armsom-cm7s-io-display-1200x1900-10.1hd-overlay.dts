@@ -7,6 +7,14 @@
 #include <dt-bindings/interrupt-controller/irq.h>
 
 / {
+	metadata {
+		title = "display-1200x1900-10.1hd";
+		category = "display";
+		compatible = "rockchip,rk3588s-armsom-cm7s-io";
+		exclusive = "dsi1", "pwm13", "GPIO4_B6", "GPIO4_A6", "GPIO4_A7", "GPIO1_A4", "GPIO1_A6";
+		description = "J23 uses four DSI1 lanes via CN2 and panel power enable via CN2-6. PWM13 backlight uses CN1-95 and Goodix touch uses I2C3 at 0x14 via CN1-21/100.";
+	};
+
 	fragment@0 {
 		target-path = "/";
 

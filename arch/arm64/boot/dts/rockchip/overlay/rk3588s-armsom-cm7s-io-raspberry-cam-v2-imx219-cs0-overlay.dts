@@ -1,0 +1,23 @@
+/dts-v1/;
+/plugin/;
+
+/ {
+	metadata {
+		title = "raspberrypi-camera-v2 (imx219-cs0)";
+		description = "J25 (CAM0) uses two CSI lanes via CN2, I2C4 at 0x10 via CN1-28/30 and module enable via CN3-72. Select one J25 camera.";
+	};
+
+	fragment@1 {
+		target = <&i2c4>;
+		__overlay__ {
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			imx219: imx219@10 {
+				reg = <0x10>;
+			};
+		};
+	};
+};
+
+#include "rk3588s-armsom-cm7s-io-imx219-cs0.dtsi"

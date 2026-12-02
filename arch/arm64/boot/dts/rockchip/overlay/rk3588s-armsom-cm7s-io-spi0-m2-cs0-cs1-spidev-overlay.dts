@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+#include "rk3588-armsom-spi0-m2-cs0-cs1-spidev.dts"
+
+/ {
+	metadata {
+		title = "spi0-m2-cs0-cs1-spidev";
+		category = "misc";
+		compatible = "rockchip,rk3588s-armsom-cm7s-io";
+		exclusive = "spi0", "GPIO1_B2", "GPIO1_B1", "GPIO1_B3", "GPIO1_B4", "GPIO1_B5";
+		description = "MOSI on J4-19, MISO on J4-21, SCLK on J4-23, CS0 on J4-24, CS1 on J4-26.";
+	};
+};

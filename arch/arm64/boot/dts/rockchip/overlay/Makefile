@@ -130,7 +130,55 @@ dtbo-$(CONFIG_CPU_RK3588) += \
 	rk3588-armsom-w3-camera-ov13850-csi0-overlay.dtbo \
 	rk3588s-armsom-sige7s-camera-imx219-overlay.dtbo \
 	rk3588s-armsom-sige7s-display-800x480-7hd-overlay.dtbo \
+	rk3588s-armsom-cm7s-io-can1-m1-overlay.dtbo \
+	rk3588s-armsom-cm7s-io-i2c1-m4-overlay.dtbo \
+	rk3588s-armsom-cm7s-io-i2c4-m2-overlay.dtbo \
+	rk3588s-armsom-cm7s-io-i2c7-m0-overlay.dtbo \
+	rk3588s-armsom-cm7s-io-i2c7-m3-overlay.dtbo \
+	rk3588s-armsom-cm7s-io-i2c8-m2-overlay.dtbo \
+	rk3588s-armsom-cm7s-io-pwm0-m1-overlay.dtbo \
+	rk3588s-armsom-cm7s-io-pwm1-m1-overlay.dtbo \
+	rk3588s-armsom-cm7s-io-pwm2-m0-overlay.dtbo \
+	rk3588s-armsom-cm7s-io-pwm3-m1-overlay.dtbo \
+	rk3588s-armsom-cm7s-io-pwm3-m3-overlay.dtbo \
+	rk3588s-armsom-cm7s-io-pwm4-m0-overlay.dtbo \
+	rk3588s-armsom-cm7s-io-pwm11-m2-overlay.dtbo \
+	rk3588s-armsom-cm7s-io-pwm14-m1-overlay.dtbo \
+	rk3588s-armsom-cm7s-io-pwm14-m2-overlay.dtbo \
+	rk3588s-armsom-cm7s-io-pwm15-m1-overlay.dtbo \
+	rk3588s-armsom-cm7s-io-pwm15-m2-overlay.dtbo \
+	rk3588s-armsom-cm7s-io-pwm15-m3-overlay.dtbo \
+	rk3588s-armsom-cm7s-io-spi0-m2-cs0-cs1-spidev-overlay.dtbo \
+	rk3588s-armsom-cm7s-io-spi1-m2-cs0-cs1-spidev-overlay.dtbo \
+	rk3588s-armsom-cm7s-io-uart0-m0-overlay.dtbo \
+	rk3588s-armsom-cm7s-io-uart4-m0-overlay.dtbo \
+	rk3588s-armsom-cm7s-io-uart4-m2-overlay.dtbo \
+	rk3588s-armsom-cm7s-io-uart6-m1-overlay.dtbo \
+	rk3588s-armsom-cm7s-io-uart6-m2-overlay.dtbo \
+	rk3588s-armsom-cm7s-io-uart7-m2-overlay.dtbo \
+	rk3588s-armsom-cm7s-io-hdmi-disabled-overlay.dtbo \
 	rk3588s-armsom-cm7s-io-display-1200x1900-10.1hd-overlay.dtbo \
+	rk3588s-armsom-cm7s-io-dp-disabled-overlay.dtbo \
+	rk3588s-armsom-cm7s-io-raspberry-cam-v2-imx219-cs0-overlay.dtbo \
+	rk3588s-armsom-cm7s-io-armsom-cam-m1-ov13850-cs1-overlay.dtbo \
+	rk3588s-armsom-cm7s-io-armsom-cam-m2-imx219-cs0-overlay.dtbo \
+	rk3588s-armsom-cm7s-cn1-uart3-m0-overlay.dtbo \
+	rk3588s-armsom-cm7s-cn1-i2c4-m3-overlay.dtbo \
+	rk3588s-armsom-cm7s-cn1-pwm0-m2-overlay.dtbo \
+	rk3588s-armsom-cm7s-cn1-pwm1-m2-overlay.dtbo \
+	rk3588s-armsom-cm7s-cn1-i2c5-m3-overlay.dtbo \
+	rk3588s-armsom-cm7s-cn1-uart1-m1-overlay.dtbo \
+	rk3588s-armsom-cm7s-cn1-pwm13-m2-overlay.dtbo \
+	rk3588s-armsom-cm7s-cn1-pwm13-m1-overlay.dtbo \
+	rk3588s-armsom-cm7s-cn2-spi4-m2-cs0-spidev-overlay.dtbo \
+	rk3588s-armsom-cm7s-cn2-uart6-m1-rtscts-overlay.dtbo \
+	rk3588s-armsom-cm7s-cn3-can2-m1-overlay.dtbo \
+	rk3588s-armsom-cm7s-cn3-i2c1-m2-overlay.dtbo \
+	rk3588s-armsom-cm7s-cn3-pwm3-m0-overlay.dtbo \
+	rk3588s-armsom-cm7s-cn3-uart9-m2-overlay.dtbo \
+	rk3588s-armsom-cm7s-cn3-i2c7-m2-overlay.dtbo \
+	rk3588s-armsom-cm7s-cn3-pwm10-m2-overlay.dtbo \
+	rk3588s-armsom-cm7s-cn3-pwm11-m3-overlay.dtbo \
 	rk3588s-armsom-cm7s-io-camera-imx219-cs0-overlay.dtbo \
 	rk3588s-armsom-cm7s-io-camera-ov13850-cs1-overlay.dtbo
 

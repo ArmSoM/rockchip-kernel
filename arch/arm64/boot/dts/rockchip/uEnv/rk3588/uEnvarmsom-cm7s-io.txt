@@ -5,46 +5,74 @@ cmdline="earlyprintk console=ttyFIQ0 console=tty1 consoleblank=0 loglevel=7 root
 enable_uboot_overlays=1
 #overlay_start
 
-#40pin
-#dtoverlay=/dtb/overlay/rk3588-armsom-can1-m0.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-can1-m1.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-i2c0-m1.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-i2c1-m0.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-i2c3-m1.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-i2c7-m3.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-i2c8-m4.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-pwm2-m1.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-pwm3-m1.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-pwm5-m2.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-pwm6-m2.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-pwm7-m3.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-pwm8-m0.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-pwm12-m0.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-pwm13-m0.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-pwm13-m2.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-pwm14-m0.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-pwm14-m1.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-pwm15-m0.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-pwm15-m1.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-pwm15-m2.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-spi0-m2-cs0-cs1-spidev.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-spi1-m1-cs0-spidev.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-spi1-m1-cs1-spidev.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-uart2-m0.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-uart2-m2.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-uart3-m1.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-uart4-m2.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-uart6-m3.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-uart7-m1.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-uart7-m2.dtbo
+# menu-group: 40PIN peripherals
+# J4 pins 8 and 10 are reserved for the debug console.
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-io-can1-m1-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-io-i2c1-m4-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-io-i2c4-m2-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-io-i2c7-m0-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-io-i2c7-m3-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-io-i2c8-m2-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-io-pwm0-m1-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-io-pwm1-m1-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-io-pwm2-m0-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-io-pwm3-m1-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-io-pwm3-m3-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-io-pwm4-m0-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-io-pwm11-m2-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-io-pwm14-m1-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-io-pwm14-m2-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-io-pwm15-m1-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-io-pwm15-m2-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-io-pwm15-m3-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-io-spi0-m2-cs0-cs1-spidev-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-io-spi1-m2-cs0-cs1-spidev-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-io-uart0-m0-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-io-uart4-m0-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-io-uart4-m2-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-io-uart6-m1-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-io-uart6-m2-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-io-uart7-m2-overlay.dtbo
 
-# Display
+# menu-group: Display
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-io-hdmi-disabled-overlay.dtbo
 #dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-io-display-1200x1900-10.1hd-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-io-dp-disabled-overlay.dtbo
 
-# CAM
-#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-io-camera-imx219-cs0-overlay.dtbo
-# CAM1
-#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-io-camera-ov13850-cs1-overlay.dtbo
+# menu-group: Cameras
+# Select one IMX219 module on J25 (CAM0). The OV13850 uses J12 (CAM1).
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-io-raspberry-cam-v2-imx219-cs0-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-io-armsom-cam-m1-ov13850-cs1-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-io-armsom-cam-m2-imx219-cs0-overlay.dtbo
+
+# menu-group: Module connector (CN1)
+# Disconnect accessories that use the same pins before selecting another function.
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-cn1-uart3-m0-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-cn1-i2c4-m3-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-cn1-pwm0-m2-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-cn1-pwm1-m2-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-cn1-i2c5-m3-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-cn1-uart1-m1-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-cn1-pwm13-m2-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-cn1-pwm13-m1-overlay.dtbo
+
+# menu-group: Module connector (CN2)
+# CN2 data pins reach J4. The other two signals use CN1 and reach J25.
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-cn2-spi4-m2-cs0-spidev-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-cn2-uart6-m1-rtscts-overlay.dtbo
+
+# menu-group: Module connector (CN3, J12)
+# J12 pins 24 and 25 use 1.8 V logic. Disconnect the camera before reusing them.
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-cn3-can2-m1-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-cn3-i2c1-m2-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-cn3-pwm3-m0-overlay.dtbo
+
+# menu-group: Module connector (CN3, carrier breakout)
+# These 1.8 V pins require a carrier that brings them out.
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-cn3-uart9-m2-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-cn3-i2c7-m2-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-cn3-pwm10-m2-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-cm7s-cn3-pwm11-m3-overlay.dtbo
 
 #overlay_end
 

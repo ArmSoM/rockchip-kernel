@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+#include "rk3588-armsom-i2c4-m3.dts"
+
+/ {
+	metadata {
+		title = "i2c4-m3";
+		category = "misc";
+		compatible = "rockchip,rk3588s-armsom-cm7s-io";
+		exclusive = "i2c4", "GPIO1_A2", "GPIO1_A3";
+		description = "SDA on CN1-28, SCL on CN1-30. These lines also carry the J25 camera control bus.";
+	};
+};
