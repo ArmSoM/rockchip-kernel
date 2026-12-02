@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+#include "rk3576-armsom-i2c0-m1-overlay.dts"
+
+/ {
+	metadata {
+		title = "i2c0-m1";
+		category = "misc";
+		compatible = "rockchip,rk3576-armsom-cm5-custom-io";
+		exclusive = "i2c0", "GPIO0_C1", "GPIO0_C2";
+		description = "CUSTOM CARRIER ONLY. SCL on CN1-44 and SDA on CN1-46 (3.3 V). The custom template disables the official audio codec and USB-C controller on this bus.";
+	};
+};

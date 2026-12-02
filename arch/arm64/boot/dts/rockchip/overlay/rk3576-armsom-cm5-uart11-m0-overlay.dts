@@ -9,7 +9,7 @@
 		category = "misc";
 		compatible = "rockchip,rk3576-armsom-cm5-io", "rockchip,rk3576-armsom-cm5-custom-io";
 		exclusive = "uart11", "GPIO3_C4", "GPIO3_C1";
-		description = "CN1-80=TX, CN1-82=RX (3.3 V after the module level translator). Disconnect the J12 camera. No hardware flow control. Validate the baud rate and signal quality on the actual carrier.";
+		description = "TX on CN1-80, RX on CN1-82 (3.3 V). CM5-IO translates these to J12-24/25 at 1.8 V. Disconnect the J12 camera and use a UART adapter matching the connection voltage. No hardware flow control.";
 	};
 
 	fragment@0 {

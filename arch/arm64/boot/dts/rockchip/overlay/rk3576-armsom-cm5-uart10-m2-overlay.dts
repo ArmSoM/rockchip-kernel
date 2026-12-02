@@ -9,7 +9,7 @@
 		category = "misc";
 		compatible = "rockchip,rk3576-armsom-cm5-io", "rockchip,rk3576-armsom-cm5-custom-io";
 		exclusive = "uart10", "GPIO0_C4", "GPIO0_C5";
-		description = "CN1-20=TX, CN1-48=RX (3.3 V). Reuses IR/PWM and touch interrupt. Disconnect the display/touch device and IR receiver before use. No hardware flow control.";
+		description = "TX on CN1-20 (J4-7), RX on CN1-48 (J23-25), both 3.3 V. Disconnect the touch panel and any IR or PWM accessory using J4-7. No hardware flow control.";
 	};
 
 	fragment@0 {

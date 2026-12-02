@@ -11,6 +11,7 @@
 		category = "camera";
 		compatible = "rockchip,rk3576-armsom-cm5-io";
 		exclusive = "camera-j25", "i2c4", "GPIO3_B7", "GPIO3_C0", "GPIO3_D4", "GPIO2_D7";
+		description = "J25 uses two CSI3 data lanes via CN2 and module enable on CN2-43. I2C4 address 0x10 uses CN1-35/36 (SCL/SDA), shared with J4-29/27. Select one J25 camera.";
 	};
 
 	fragment@0 {

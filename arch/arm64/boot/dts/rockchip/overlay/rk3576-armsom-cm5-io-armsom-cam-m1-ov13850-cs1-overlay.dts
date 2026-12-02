@@ -12,6 +12,7 @@
 		category = "camera";
 		compatible = "rockchip,rk3576-armsom-cm5-io";
 		exclusive = "camera-j12", "i2c5", "GPIO3_C1", "GPIO3_C4", "GPIO3_B0", "GPIO2_B5", "GPIO4_A0";
+		description = "J12 uses CSI1 via CN2. I2C5 at 0x10 runs from CN1-80/82 (SCL/SDA, 3.3 V) to J12-24/25 (1.8 V). MCLK, 5 V power enable and reset use CN1-51/55/97. Can run with J25.";
 	};
 
 	fragment@0 {
@@ -218,7 +219,7 @@
 		target = <&pinctrl>;
 		__overlay__ {
 			camera {
-				cam1_pwdn_gpio: cam-pwdn-gpio {
+				cam1_pwdn_gpio: cam1-pwdn-gpio {
 					rockchip,pins = <3 RK_PB0 RK_FUNC_GPIO &pcfg_pull_up>;
 				};
 			};

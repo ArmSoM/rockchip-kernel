@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+#include "rk3576-armsom-pwm2-ch6-m3-overlay.dts"
+
+/ {
+	metadata {
+		title = "pwm2-ch6-m3";
+		category = "misc";
+		compatible = "rockchip,rk3576-armsom-cm5-custom-io";
+		exclusive = "pwm2-ch6", "GPIO3_D6";
+		description = "CUSTOM CARRIER ONLY. PWM on CN1-89 (3.3 V through the module level translator). The official IO board wires it to J4-31 and the CAM2 reset net. PWM2 CH6 is the fan channel.";
+	};
+};

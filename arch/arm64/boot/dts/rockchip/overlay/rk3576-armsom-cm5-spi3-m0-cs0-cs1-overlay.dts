@@ -1,0 +1,25 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+#include "rk3576-armsom-spi3-m0-overlay.dts"
+
+/ {
+	metadata {
+		title = "spi3-m0-cs0-cs1";
+		category = "misc";
+		compatible = "rockchip,rk3576-armsom-cm5-custom-io";
+		exclusive = "spi3", "GPIO3_A0", "GPIO3_A1", "GPIO3_A2", "GPIO3_A3", "GPIO2_D7";
+		description = "CUSTOM CARRIER ONLY. CLK on CN1-25, MOSI on CN1-27, MISO on CN1-29, CS0 on CN1-31 and CS1 on CN1-91 (3.3 V). Use a carrier that exposes CN1-91, the official camera clock line.";
+	};
+
+	fragment@0 {
+		__overlay__ {
+			num-cs = <2>;
+			pinctrl-0 = <&spi3m0_csn0 &spi3m0_csn1 &spi3m0_pins>;
+
+			spi_dev@1 {
+				compatible = "rockchip,spidev";
+				reg = <1>;
+				spi-max-frequency = <24000000>;
+			};
+		};
+	};
+};

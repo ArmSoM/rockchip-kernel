@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+#include "rk3576-armsom-can1-m3-overlay.dts"
+
+/ {
+	metadata {
+		compatible = "rockchip,rk3576-armsom-cm5-io", "rockchip,rk3576-armsom-cm5-custom-io";
+		description = "RX on CN1-31 (J4-24), TX on CN1-29 (J4-21). Connect a CAN transceiver with 3.3 V logic.";
+	};
+};

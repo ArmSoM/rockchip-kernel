@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+#include "rk3576-armsom-hdmi-disabled-overlay.dts"
+
+/ {
+	metadata {
+		compatible = "rockchip,rk3576-armsom-cm5-io";
+		description = "Disable HDMI video and audio at J18. HDMI lanes and DDC pass through CN2 (SDA on CN2-99, SCL on CN2-100).";
+	};
+};

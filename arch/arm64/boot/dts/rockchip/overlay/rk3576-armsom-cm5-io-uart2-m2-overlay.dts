@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+#include "rk3576-armsom-uart2-m2-overlay.dts"
+
+/ {
+	metadata {
+		compatible = "rockchip,rk3576-armsom-cm5-io", "rockchip,rk3576-armsom-cm5-custom-io";
+		description = "Board TX on CN1-35 (J4-29), RX on CN1-36 (J4-27). Disconnect the J25 camera on CM5-IO before using UART.";
+	};
+};

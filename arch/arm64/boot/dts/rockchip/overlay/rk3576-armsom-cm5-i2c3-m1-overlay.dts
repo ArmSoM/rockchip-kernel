@@ -7,9 +7,9 @@
 	metadata {
 		title = "i2c3-m1";
 		category = "misc";
-		compatible = "rockchip,rk3576-armsom-cm5-io", "rockchip,rk3576-armsom-cm5-custom-io";
+		compatible = "rockchip,rk3576-armsom-cm5-custom-io";
 		exclusive = "i2c3", "GPIO0_C6", "GPIO0_C7";
-		description = "CN1-37=SCL, CN1-39=SDA (3.3 V). Reuses LCD power/reset. Disconnect the display; mutually exclusive with the DSI panel and i2c3-m0. External I2C pull-ups are required.";
+		description = "Custom carrier only. SCL on CN1-37, SDA on CN1-39 (3.3 V). Provide I2C pull-ups. On CM5-IO, SCL controls both LCD supply switches and SDA is the panel reset with an RC network.";
 	};
 
 	fragment@0 {

@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+#include "rk3576-armsom-i2c4-m3-overlay.dts"
+
+/ {
+	metadata {
+		compatible = "rockchip,rk3576-armsom-cm5-io", "rockchip,rk3576-armsom-cm5-custom-io";
+		description = "SDA on CN1-36 (J4-27), SCL on CN1-35 (J4-29). On CM5-IO these lines also reach the J25 camera.";
+	};
+};

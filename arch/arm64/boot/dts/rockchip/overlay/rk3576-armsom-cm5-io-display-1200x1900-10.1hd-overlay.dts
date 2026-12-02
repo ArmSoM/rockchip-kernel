@@ -13,6 +13,7 @@
 		category = "display";
 		compatible = "rockchip,rk3576-armsom-cm5-io";
 		exclusive = "dsi", "pwm1-ch1", "GPIO0_B5", "GPIO0_C6", "GPIO0_C7", "GPIO0_C5", "GPIO0_D0";
+		description = "J23 uses four DSI lanes via CN2. Panel power, reset and backlight PWM use CN1-37/39/41. Goodix touch at 0x14 shares I2C0 on CN1-44/46 (SCL/SDA) with the onboard codec and USB-C controller.";
 	};
 
 	fragment@0 {

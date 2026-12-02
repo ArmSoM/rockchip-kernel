@@ -8,6 +8,29 @@ dtbo-$(CONFIG_CPU_RK3528) += \
 	rk3528-armsom-sige1-pwm5-overlay.dtbo
 
 dtbo-$(CONFIG_CPU_RK3576) += \
+	rk3576-armsom-cm5-io-can1-m2-overlay.dtbo \
+	rk3576-armsom-cm5-io-can1-m3-overlay.dtbo \
+	rk3576-armsom-cm5-io-i2c3-m0-overlay.dtbo \
+	rk3576-armsom-cm5-io-i2c4-m3-overlay.dtbo \
+	rk3576-armsom-cm5-io-i2c6-m2-overlay.dtbo \
+	rk3576-armsom-cm5-io-i2c7-m1-overlay.dtbo \
+	rk3576-armsom-cm5-io-pwm0-ch0-m0-overlay.dtbo \
+	rk3576-armsom-cm5-io-pwm2-ch0-m2-overlay.dtbo \
+	rk3576-armsom-cm5-io-pwm2-ch1-m2-overlay.dtbo \
+	rk3576-armsom-cm5-io-spi3-m0-overlay.dtbo \
+	rk3576-armsom-cm5-io-uart2-m1-overlay.dtbo \
+	rk3576-armsom-cm5-io-uart2-m2-overlay.dtbo \
+	rk3576-armsom-cm5-io-uart3-m0-overlay.dtbo \
+	rk3576-armsom-cm5-io-uart3-m0-rtscts-overlay.dtbo \
+	rk3576-armsom-cm5-io-hdmi-disabled-overlay.dtbo \
+	rk3576-armsom-cm5-io-dp-disabled-overlay.dtbo \
+	rk3576-armsom-cm5-cn2-pwm1-ch5-m0-overlay.dtbo \
+	rk3576-armsom-cm5-i2c0-m1-overlay.dtbo \
+	rk3576-armsom-cm5-pwm0-ch1-m0-overlay.dtbo \
+	rk3576-armsom-cm5-pwm1-ch0-m0-overlay.dtbo \
+	rk3576-armsom-cm5-pwm2-ch6-m2-overlay.dtbo \
+	rk3576-armsom-cm5-pwm2-ch6-m3-overlay.dtbo \
+	rk3576-armsom-cm5-spi3-m0-cs0-cs1-overlay.dtbo \
 	rk3576-armsom-cm5-i2c3-m1-overlay.dtbo \
 	rk3576-armsom-cm5-uart10-m2-overlay.dtbo \
 	rk3576-armsom-cm5-pwm1-ch1-m0-overlay.dtbo \

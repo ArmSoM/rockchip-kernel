@@ -9,7 +9,7 @@
 		category = "misc";
 		compatible = "rockchip,rk3576-armsom-cm5-io", "rockchip,rk3576-armsom-cm5-custom-io";
 		exclusive = "i2c5", "GPIO3_C4", "GPIO3_C1";
-		description = "CN1-80=SCL, CN1-82=SDA (3.3 V after the module level translator). Disconnect the J12 camera. Mutually exclusive with ov13850-cs1, uart11-m0 and can0-m3.";
+		description = "SCL on CN1-80, SDA on CN1-82 (3.3 V). CM5-IO translates them to J12-24/25 at 1.8 V with 4.7 kOhm pull-ups. Disconnect the J12 camera before reusing the bus. A custom carrier must provide its own pull-ups.";
 	};
 
 	fragment@0 {

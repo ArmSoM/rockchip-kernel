@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+#include "rk3576-armsom-uart2-m1-overlay.dts"
+
+/ {
+	metadata {
+		compatible = "rockchip,rk3576-armsom-cm5-io", "rockchip,rk3576-armsom-cm5-custom-io";
+		description = "Board TX on CN1-40 (J4-5), RX on CN1-38 (J4-3).";
+	};
+};

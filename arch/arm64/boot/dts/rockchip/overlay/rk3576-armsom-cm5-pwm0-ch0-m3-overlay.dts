@@ -7,9 +7,9 @@
 	metadata {
 		title = "pwm0-ch0-m3";
 		category = "misc";
-		compatible = "rockchip,rk3576-armsom-cm5-io", "rockchip,rk3576-armsom-cm5-custom-io";
+		compatible = "rockchip,rk3576-armsom-cm5-custom-io";
 		exclusive = "pwm0-ch0", "GPIO3_B0";
-		description = "CN1-55 (3.3 V after the module level translator). Reuses J12 camera power-down. Disconnect the J12 camera. Shares PWM0 CH0 with pwm0-ch0-m0; they cannot be enabled together.";
+		description = "Custom carrier only. PWM on CN1-55 (3.3 V after the module level translator). On CM5-IO this signal drives the J12 5 V supply switch through a second level translator.";
 	};
 
 	fragment@0 {

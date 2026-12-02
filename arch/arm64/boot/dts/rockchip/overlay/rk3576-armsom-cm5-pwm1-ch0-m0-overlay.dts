@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/dts-v1/;
+/plugin/;
+
+/ {
+	metadata {
+		title = "pwm1-ch0-m0";
+		category = "misc";
+		compatible = "rockchip,rk3576-armsom-cm5-custom-io";
+		exclusive = "pwm1-ch0", "GPIO0_B4";
+		description = "CUSTOM CARRIER ONLY. PWM on CN1-58 (3.3 V). The official IO board uses this line for the USB-C controller interrupt.";
+	};
+};
+
+&pwm1_6ch_0 {
+	status = "okay";
+	pinctrl-names = "active";
+	pinctrl-0 = <&pwm1m0_ch0>;
+};

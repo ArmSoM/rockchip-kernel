@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+#include "rk3576-armsom-cm5-io-uart3-m0-overlay.dts"
+
+/ {
+	metadata {
+		title = "uart3-m0-rtscts";
+		exclusive = "uart3", "GPIO3_A0", "GPIO3_A1", "GPIO3_A2", "GPIO3_A3";
+		description = "Board TX on CN1-25 (J4-23), RX on CN1-27 (J4-19), CTSn input on CN1-29 (J4-21), RTSn output on CN1-31 (J4-24).";
+	};
+
+	fragment@0 {
+		__overlay__ {
+			pinctrl-0 = <&uart3m0_xfer &uart3m0_ctsn &uart3m0_rtsn>;
+			uart-has-rtscts;
+		};
+	};
+};

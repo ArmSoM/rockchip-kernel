@@ -10,7 +10,7 @@
 		category = "misc";
 		compatible = "rockchip,rk3576-armsom-cm5-io", "rockchip,rk3576-armsom-cm5-custom-io";
 		exclusive = "can0", "GPIO3_C4", "GPIO3_C1";
-		description = "CN1-80=TX, CN1-82=RX (3.3 V after the module level translator). Disconnect the J12 camera. An external CAN transceiver and termination are required. Validate bus timing on the actual carrier.";
+		description = "TX on CN1-80, RX on CN1-82 (3.3 V). On CM5-IO these reach J12-24/25 at 1.8 V through a second translator. Disconnect the camera and use a CAN transceiver matching the connection voltage and appropriate bus termination.";
 	};
 
 	fragment@0 {

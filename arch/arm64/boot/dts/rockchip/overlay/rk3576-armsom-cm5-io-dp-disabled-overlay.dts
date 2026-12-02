@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+#include "rk3576-armsom-dp-disabled-overlay.dts"
+
+/ {
+	metadata {
+		compatible = "rockchip,rk3576-armsom-cm5-io";
+		description = "Disable DisplayPort video and audio on the Type-C connector. The DP lanes and AUX pair (CN2-64/66) pass through CN2.";
+	};
+};
