@@ -2,17 +2,23 @@
 /plugin/;
 
 #include <dt-bindings/clock/rk3588-cru.h>
-#include <dt-bindings/power/rk3588-power.h>
 #include <dt-bindings/gpio/gpio.h>
 #include <dt-bindings/pinctrl/rockchip.h>
 
 /*
  * AIM7 CS2 (J12), OV13850 on i2c3.
  * csi2_dphy3 -> mipi4_csi2 -> rkcif_mipi_lvds4 -> rkisp1_vir1.
- * Load independently or together with the other AIM7 per-connector overlays.
  */
 
 / {
+	metadata {
+		title = "J12 OV13850";
+		category = "camera";
+		compatible = "rockchip,rk3588-armsom-aim7-io";
+		exclusive = "camera-j12", "GPIO3_B0", "GPIO4_A3", "GPIO1_D6", "GPIO3_A7", "GPIO1_C6";
+		description = "The connector carries four CSI data lanes. The SDK OV13850 driver uses D0/D1. I2C3 at 0x10. Use the 31-pin adapter wired for MCLK/PWDN/RESET on pins 20/23/27. Pins 22/26 carry alternate camera controls. PWDN is shared with M.2 Key E ALERT# and reset with J41 pin 11.";
+	};
+
 	fragment@0 {
 		target = <&i2c3>;
 		__overlay__ {
@@ -38,7 +44,7 @@
 				port {
 					ov13850_out1: endpoint {
 						remote-endpoint = <&mipi_in_dphy1>;
-						data-lanes = <1 2 3 4>;
+						data-lanes = <1 2>;
 					};
 				};
 			};
@@ -78,7 +84,7 @@
 					mipi_in_dphy1: endpoint@1 {
 						reg = <1>;
 						remote-endpoint = <&ov13850_out1>;
-						data-lanes = <1 2 3 4>;
+						data-lanes = <1 2>;
 					};
 
 				};

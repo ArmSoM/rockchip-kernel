@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+#include "rk3588-armsom-pwm13-m2.dts"
+
+/ {
+	metadata {
+		title = "pwm13-m2";
+		category = "misc";
+		compatible = "rockchip,rk3588-armsom-aim7-io";
+		exclusive = "pwm13", "GPIO1_B7";
+		description = "3.3 V PWM13 output on J41-10.";
+	};
+};

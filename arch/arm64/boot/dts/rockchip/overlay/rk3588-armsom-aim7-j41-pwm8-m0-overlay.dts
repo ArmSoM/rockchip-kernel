@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+#include "rk3588-armsom-pwm8-m0.dts"
+
+/ {
+	metadata {
+		title = "pwm8-m0";
+		category = "misc";
+		compatible = "rockchip,rk3588-armsom-aim7-io";
+		exclusive = "pwm8", "GPIO3_A7";
+		description = "3.3 V PWM8 output on J41-29. Shares the CAM2 clock on J12. Disconnect that camera accessory.";
+	};
+};

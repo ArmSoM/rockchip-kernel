@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+#include "rk3588-armsom-can0-m0.dts"
+
+/ {
+	metadata {
+		title = "can0-m0";
+		category = "misc";
+		compatible = "rockchip,rk3588-armsom-aim7-io";
+		exclusive = "can0", "GPIO0_C0", "GPIO0_B7", "j13-sda", "j13-scl";
+		description = "3.3 V CAN0 logic: RX on J41-27, TX on J41-28. Connect a CAN transceiver between these pins and CANH/CANL. Disconnect the J13 camera and any ID EEPROM; the I2C pull-ups remain connected.";
+	};
+};

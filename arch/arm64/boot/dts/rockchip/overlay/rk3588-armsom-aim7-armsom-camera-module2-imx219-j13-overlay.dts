@@ -1,0 +1,23 @@
+/dts-v1/;
+/plugin/;
+
+/ {
+	metadata {
+		title = "J13 ArmSoM Camera Module 2 (IMX219)";
+		description = "J13, 15-pin cable, two CSI lanes. IMX219 at 0x1a on I2C2, shared with J41 pins 27/28.";
+	};
+
+	fragment@1 {
+		target = <&i2c2>;
+		__overlay__ {
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			camera_imx219: camera-imx219@1a {
+				reg = <0x1a>;
+			};
+		};
+	};
+};
+
+#include "rk3588-armsom-aim7-imx219-j13.dtsi"

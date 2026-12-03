@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/dts-v1/;
+/plugin/;
+
+/ {
+	metadata {
+		title = "uart6-m2";
+		category = "misc";
+		compatible = "rockchip,rk3588-armsom-aim7-io";
+		exclusive = "uart6", "GPIO1_D0", "GPIO1_D1";
+		description = "3.3 V UART6: board TX on J41-22, board RX on J41-37. Connect the adapter ground and cross TX/RX.";
+	};
+};
+
+&uart6 {
+	status = "okay";
+	pinctrl-names = "default";
+	pinctrl-0 = <&uart6m2_xfer>;
+};

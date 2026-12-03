@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/dts-v1/;
+/plugin/;
+
+/ {
+	metadata {
+		title = "pwm9-m0";
+		category = "misc";
+		compatible = "rockchip,rk3588-armsom-aim7-io";
+		exclusive = "pwm9", "GPIO3_B0";
+		description = "3.3 V PWM9 output on J41-31. Shares the CAM3 clock on J12. Disconnect that camera accessory.";
+	};
+};
+
+&pwm9 {
+	status = "okay";
+	pinctrl-names = "active";
+	pinctrl-0 = <&pwm9m0_pins>;
+};

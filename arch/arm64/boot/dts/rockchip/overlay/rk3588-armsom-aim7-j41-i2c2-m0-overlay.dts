@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+#include "rk3588-armsom-i2c2-m0.dts"
+
+/ {
+	metadata {
+		title = "i2c2-m0";
+		category = "misc";
+		compatible = "rockchip,rk3588-armsom-aim7-io";
+		exclusive = "i2c2", "GPIO0_C0", "GPIO0_B7";
+		description = "3.3 V I2C2: SDA on J41-27, SCL on J41-28. These ID bus pins share J13 camera I2C. Check accessory addresses. Each line has a 2.2 kOhm pull-up on AIM7 and 47 kOhm on the carrier.";
+	};
+};

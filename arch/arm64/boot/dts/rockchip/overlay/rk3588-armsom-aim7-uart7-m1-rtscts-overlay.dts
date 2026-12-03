@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/dts-v1/;
+/plugin/;
+
+/ {
+	metadata {
+		title = "UART7 hardware flow control (M.2 J18)";
+		category = "misc";
+		compatible = "rockchip,rk3588-armsom-aim7-io";
+		exclusive = "uart7", "GPIO3_C0", "GPIO3_C1", "GPIO3_C2", "GPIO3_C3";
+		description = "Add RTS on J18-36 and CTS on J18-34 to the existing UART7 M1 TX/RX pair on J18-32/22. Enable hardware flow control on the serial port for modules that support it.";
+	};
+};
+
+&uart7 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&uart7m1_xfer &uart7m1_ctsn &uart7m1_rtsn>;
+	uart-has-rtscts;
+};

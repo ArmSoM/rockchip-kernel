@@ -109,11 +109,45 @@ dtbo-$(CONFIG_CPU_RK3576) += \
 	rk3576-armsom-sige5-display-1200x1900-10.1hd-overlay.dtbo 
 
 dtbo-$(CONFIG_CPU_RK3588) += \
+	rk3588-armsom-aim7-j41-i2c2-m0-overlay.dtbo \
+	rk3588-armsom-aim7-j41-can0-m0-overlay.dtbo \
+	rk3588-armsom-aim7-j41-i2s1-m0-overlay.dtbo \
+	rk3588-armsom-aim7-j41-uart1-m1-overlay.dtbo \
+	rk3588-armsom-aim7-j41-uart1-m1-rtscts-overlay.dtbo \
+	rk3588-armsom-aim7-j41-uart4-m0-overlay.dtbo \
+	rk3588-armsom-aim7-j41-uart4-m2-overlay.dtbo \
+	rk3588-armsom-aim7-j41-uart6-m2-overlay.dtbo \
+	rk3588-armsom-aim7-j41-spi0-m1-cs1-spidev-overlay.dtbo \
+	rk3588-armsom-aim7-j41-spi0-m2-cs0-spidev-overlay.dtbo \
+	rk3588-armsom-aim7-j41-spi0-m2-cs1-spidev-overlay.dtbo \
+	rk3588-armsom-aim7-j41-spi0-m2-cs0-cs1-spidev-overlay.dtbo \
+	rk3588-armsom-aim7-j41-spi1-m2-cs0-spidev-overlay.dtbo \
+	rk3588-armsom-aim7-j41-spi1-m2-cs1-spidev-overlay.dtbo \
+	rk3588-armsom-aim7-j41-spi1-m2-cs0-cs1-spidev-overlay.dtbo \
+	rk3588-armsom-aim7-j41-pwm0-m0-overlay.dtbo \
+	rk3588-armsom-aim7-j41-pwm0-m1-overlay.dtbo \
+	rk3588-armsom-aim7-j41-pwm1-m0-overlay.dtbo \
+	rk3588-armsom-aim7-j41-pwm1-m1-overlay.dtbo \
+	rk3588-armsom-aim7-j41-pwm2-m1-overlay.dtbo \
+	rk3588-armsom-aim7-j41-pwm8-m0-overlay.dtbo \
+	rk3588-armsom-aim7-j41-pwm9-m0-overlay.dtbo \
+	rk3588-armsom-aim7-j41-pwm13-m2-overlay.dtbo \
+	rk3588-armsom-aim7-j41-pwm14-m2-overlay.dtbo \
+	rk3588-armsom-aim7-j41-pwm15-m3-overlay.dtbo \
+	rk3588-armsom-aim7-hdmi-disabled-overlay.dtbo \
+	rk3588-armsom-aim7-dp-disabled-overlay.dtbo \
 	rk3588-armsom-aim7-display-800x1280-8hd-overlay.dtbo \
-	rk3588-armsom-aim7-camera-imx219-cs0-overlay.dtbo \
-	rk3588-armsom-aim7-camera-imx219-cs1-overlay.dtbo \
+	rk3588-armsom-aim7-raspberry-pi-camera-module-v2-imx219-j13-overlay.dtbo \
+	rk3588-armsom-aim7-armsom-camera-module2-imx219-j13-overlay.dtbo \
+	rk3588-armsom-aim7-raspberry-pi-camera-module-v2-imx219-j49-overlay.dtbo \
+	rk3588-armsom-aim7-armsom-camera-module2-imx219-j49-overlay.dtbo \
 	rk3588-armsom-aim7-camera-ov13850-cs2-overlay.dtbo \
 	rk3588-armsom-aim7-camera-ov13850-cs3-overlay.dtbo \
+	rk3588-armsom-aim7-board-eeprom-overlay.dtbo \
+	rk3588-armsom-aim7-usb-peripheral-overlay.dtbo \
+	rk3588-armsom-aim7-uart7-m1-rtscts-overlay.dtbo \
+	rk3588-armsom-aim7-i2s2-m1-overlay.dtbo \
+	rk3588-armsom-aim7-can2-m0-overlay.dtbo \
 	rk3588-armsom-can1-m0.dtbo \
 	rk3588-armsom-can1-m1.dtbo \
 	rk3588-armsom-i2c0-m1.dtbo \
@@ -204,6 +238,11 @@ dtbo-$(CONFIG_CPU_RK3588) += \
 	rk3588s-armsom-cm7s-cn3-pwm11-m3-overlay.dtbo \
 	rk3588s-armsom-cm7s-io-camera-imx219-cs0-overlay.dtbo \
 	rk3588s-armsom-cm7s-io-camera-ov13850-cs1-overlay.dtbo
+
+# Keep Raspberry Pi Camera V2 paths used by older AIM7 uEnv files.
+dtbo-$(CONFIG_CPU_RK3588) += \
+	rk3588-armsom-aim7-camera-imx219-cs0-overlay.dtbo \
+	rk3588-armsom-aim7-camera-imx219-cs1-overlay.dtbo
 
 dtbo-y += \
 	armsom-wdt-overlay.dtbo

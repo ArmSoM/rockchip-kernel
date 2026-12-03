@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/dts-v1/;
+/plugin/;
+
+/ {
+	metadata {
+		title = "Read carrier ID EEPROM (U11)";
+		category = "misc";
+		compatible = "rockchip,rk3588-armsom-aim7-io";
+		exclusive = "i2c6-0x57";
+		description = "Expose the AIM IO V1.1 AT24C02D at address 0x57 as a read-only NVMEM device. U11 shares the I2C6 M1 bus with J24.";
+	};
+};
+
+&i2c6 {
+	status = "okay";
+	pinctrl-names = "default";
+	pinctrl-0 = <&i2c6m1_xfer>;
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	eeprom@57 {
+		compatible = "atmel,24c02";
+		reg = <0x57>;
+		read-only;
+	};
+};

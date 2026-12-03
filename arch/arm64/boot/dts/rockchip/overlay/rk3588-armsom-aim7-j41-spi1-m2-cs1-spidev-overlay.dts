@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/dts-v1/;
+/plugin/;
+
+/ {
+	metadata {
+		title = "spi1-m2-cs1-spidev";
+		category = "misc";
+		compatible = "rockchip,rk3588-armsom-aim7-io";
+		exclusive = "spi1", "GPIO1_D2", "GPIO1_D1", "GPIO1_D0", "GPIO1_D5";
+		description = "3.3 V SPI1: SCLK on J41-13, MOSI on J41-37, MISO on J41-22, CS1 on J41-16.";
+	};
+};
+
+&spi1 {
+	status = "okay";
+	pinctrl-names = "default";
+	pinctrl-0 = <&spi1m2_pins &spi1m2_cs1>;
+	#address-cells = <1>;
+	#size-cells = <0>;
+	num-cs = <2>;
+
+	spidev@1 {
+		compatible = "rockchip,spidev";
+		reg = <1>;
+		spi-max-frequency = <10000000>;
+	};
+};

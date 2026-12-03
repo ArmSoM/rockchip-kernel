@@ -1,0 +1,34 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/dts-v1/;
+/plugin/;
+
+/ {
+	metadata {
+		title = "Disable DisplayPort output (J6B)";
+		category = "display";
+		compatible = "rockchip,rk3588-armsom-aim7-io";
+		exclusive = "dp0";
+		description = "Disable DP0 video and audio on the full-size DisplayPort half of J6.";
+	};
+};
+
+&dp0 {
+	status = "disabled";
+};
+
+&dp0_in_vp2 {
+	status = "disabled";
+};
+
+&route_dp0 {
+	status = "disabled";
+};
+
+&dp0_sound {
+	status = "disabled";
+};
+
+/* The USB side of the combo PHY is independent. */
+&usbdp_phy0_dp {
+	status = "disabled";
+};

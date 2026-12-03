@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/dts-v1/;
+/plugin/;
+
+/ {
+	metadata {
+		title = "CAN2 M0 (TP1 RX, TP2 TX)";
+		category = "misc";
+		compatible = "rockchip,rk3588-armsom-aim7-io";
+		exclusive = "can2", "GPIO3_C4", "GPIO3_C5";
+		description = "AIM IO exposes CAN2 RX on TP1 (J2-143) and TX on TP2 (J2-145). Connect an external CAN transceiver with 3.3 V logic.";
+	};
+};
+
+&can2 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&can2m0_pins>;
+	status = "okay";
+};

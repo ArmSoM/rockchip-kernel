@@ -1,0 +1,23 @@
+/dts-v1/;
+/plugin/;
+
+/ {
+	metadata {
+		title = "J49 ArmSoM Camera Module 2 (IMX219)";
+		description = "J49, 15-pin cable, two CSI lanes. IMX219 at 0x1a on I2C4, shared with J41 pins 3/5, the J51 touch controller and the RTC.";
+	};
+
+	fragment@1 {
+		target = <&i2c4>;
+		__overlay__ {
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			camera1_imx219: camera1-imx219@1a {
+				reg = <0x1a>;
+			};
+		};
+	};
+};
+
+#include "rk3588-armsom-aim7-imx219-j49.dtsi"

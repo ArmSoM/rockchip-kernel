@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/dts-v1/;
+/plugin/;
+
+/ {
+	metadata {
+		title = "I2S2 M1 digital audio pins (M.2 J18)";
+		category = "audio";
+		compatible = "rockchip,rk3588-armsom-aim7-io";
+		exclusive = "i2s2", "GPIO3_B3", "GPIO3_B2", "GPIO3_B6", "GPIO3_B5";
+		description = "Enable the board's I2S2 controller on J18: SCLK pin 8, LRCK pin 10, SoC SDIN pin 12 and SDOUT pin 14. Audio streaming requires a compatible card and an ALSA sound-card configuration.";
+	};
+};
+
+&i2s2_2ch {
+	status = "okay";
+};

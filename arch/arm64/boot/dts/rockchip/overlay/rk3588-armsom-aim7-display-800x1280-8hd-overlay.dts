@@ -7,6 +7,14 @@
 #include <dt-bindings/display/drm_mipi_dsi.h>
 
 / {
+	metadata {
+		title = "J51 8HD DSI display (800x1280)";
+		category = "display";
+		compatible = "rockchip,rk3588-armsom-aim7-io";
+		exclusive = "display-j51", "dsi1", "pwm10", "GPIO3_A0", "GPIO4_B0", "GPIO4_A7", "GPIO4_A0", "GPIO3_D0";
+		description = "Two-lane DSI1 panel and GT911 touch at I2C4 address 0x14. Touch reset and backlight PWM share J41 pins 7 and 32. Panel power and touch IRQ also share M.2 Key E control signals.";
+	};
+
 	fragment@0 {
 		target-path = "/";
 
@@ -15,6 +23,9 @@
 				status = "okay";
 				compatible = "regulator-fixed";
 				regulator-name = "vcc_lcd_mipi1";
+				regulator-min-microvolt = <3300000>;
+				regulator-max-microvolt = <3300000>;
+				vin-supply = <&vcc3v3_m2>;
 				gpio = <&gpio4 RK_PB0 GPIO_ACTIVE_HIGH>;
 				enable-active-high;
 				regulator-boot-on;
@@ -86,9 +97,11 @@
 				reg = <0>;
 				backlight = <&backlight>;
 				power-supply = <&vcc3v3_lcd_n>;
+				reset-gpios = <&gpio4 RK_PA7 GPIO_ACTIVE_LOW>;
 				width-mm = <107>;
 				height-mm = <199>;
 				reset-delay-ms = <120>;
+				init-delay-ms = <120>;
 				enable-delay-ms = <120>;
 				prepare-delay-ms = <120>;
 				unprepare-delay-ms = <120>;
@@ -207,7 +220,7 @@
 	};
 	
 	fragment@3 {
-		target = <&mipi_dcphy1>;
+		target = <&mipidcphy1>;
 		__overlay__ {
 			status = "okay";
 		};
@@ -216,6 +229,7 @@
 	fragment@4 {
 		target = <&route_dsi1>;
 		__overlay__ {
+			connect = <&vp3_out_dsi1>;
 			status = "okay";
 		};
 	};

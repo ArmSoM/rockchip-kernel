@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+#include "rk3588-armsom-uart1-m1.dts"
+
+/ {
+	metadata {
+		title = "uart1-m1";
+		category = "misc";
+		compatible = "rockchip,rk3588-armsom-aim7-io";
+		exclusive = "uart1", "GPIO1_B6", "GPIO1_B7";
+		description = "3.3 V UART1: board TX on J41-8, board RX on J41-10. Connect the adapter ground and cross TX/RX.";
+	};
+};

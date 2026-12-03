@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+#include "rk3588-armsom-pwm1-m0.dts"
+
+/ {
+	metadata {
+		title = "pwm1-m0";
+		category = "misc";
+		compatible = "rockchip,rk3588-armsom-aim7-io";
+		exclusive = "pwm1", "GPIO0_C0", "j13-sda";
+		description = "3.3 V PWM1 output on J41-27. Also wired to J13 SDA and HAT ID SDA; disconnect both I2C accessories. The 3.3 V pull-ups remain connected.";
+	};
+};
