@@ -8,6 +8,10 @@ dtbo-$(CONFIG_CPU_RK3528) += \
 	rk3528-armsom-sige1-pwm5-overlay.dtbo
 
 dtbo-$(CONFIG_CPU_RK3576) += \
+	rk3576-armsom-pwm2-ch3-m1-overlay.dtbo \
+	rk3576-armsom-pwm2-ch6-m2-overlay.dtbo \
+	rk3576-armsom-pwm2-ch7-m2-overlay.dtbo \
+	rk3576-armsom-spi4-m0-overlay.dtbo \
 	rk3576-armsom-cm5-io-can1-m2-overlay.dtbo \
 	rk3576-armsom-cm5-io-can1-m3-overlay.dtbo \
 	rk3576-armsom-cm5-io-i2c3-m0-overlay.dtbo \

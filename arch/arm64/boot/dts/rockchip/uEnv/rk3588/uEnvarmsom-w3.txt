@@ -33,7 +33,6 @@ enable_uboot_overlays=1
 #dtoverlay=/dtb/overlay/rk3588-armsom-uart2-m2.dtbo
 #dtoverlay=/dtb/overlay/rk3588-armsom-uart3-m1.dtbo
 #dtoverlay=/dtb/overlay/rk3588-armsom-uart4-m2.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-uart6-m3.dtbo
 #dtoverlay=/dtb/overlay/rk3588-armsom-uart7-m1.dtbo
 #dtoverlay=/dtb/overlay/rk3588-armsom-uart7-m2.dtbo
 

@@ -107,6 +107,7 @@ deploy_libc_headers () {
 }
 
 version=$KERNELRELEASE
+armsom_menus=
 tmpdir=debian/linux-image
 dbg_dir=debian/linux-image-dbg
 packagename=linux-image-$version
@@ -186,6 +187,22 @@ if is_enabled CONFIG_ARCH_ROCKCHIP; then
 	#sed -i "/^uname_r=.*/a initrd=initrd-${main_version}" $tmpdir/boot/uEnv/uEnv*.txt
 fi
 
+for menu in "$tmpdir"/boot/uEnv/uEnvarmsom-*.txt; do
+	[ -f "$menu" ] || continue
+	name=${menu##*/}
+	case "$name" in *[!a-z0-9A-Z.-]*) echo "Invalid board menu name: $name" >&2; exit 1 ;; esac
+	armsom_menus="${armsom_menus:+$armsom_menus }$name"
+	printf '/boot/uEnv/%s\n' "$name" >> "$tmpdir/DEBIAN/conffiles"
+done
+if [ -n "$armsom_menus" ]; then
+	# The active selector belongs to the machine, not the kernel package.
+	rm -f "$tmpdir/boot/uEnv/uEnv.txt"
+	if [ -f "$tmpdir/boot/uEnv/uEnvArmsom.txt" ]; then
+		armsom_menus="$armsom_menus uEnvArmsom.txt"
+		echo '/boot/uEnv/uEnvArmsom.txt' >> "$tmpdir/DEBIAN/conffiles"
+	fi
+fi
+
 if is_enabled CONFIG_MODULES; then
 	INSTALL_MOD_PATH="$tmpdir" $MAKE -f $srctree/Makefile modules_install
 	rm -f "$tmpdir/lib/modules/$version/build"
@@ -237,7 +254,28 @@ EOF
 done
 
 sed '$d' "$tmpdir/DEBIAN/postinst" > "$tmpdir/DEBIAN/postinst.tmp"  && mv "$tmpdir/DEBIAN/postinst.tmp" "$tmpdir/DEBIAN/postinst"
-cat scripts/package/postinst_patch >> "$tmpdir/DEBIAN/postinst"
+if [ -n "$armsom_menus" ]; then
+	printf "ARMSOM_MENUS='%s'\nARMSOM_KERNEL_RELEASE='%s'\n" \
+		"$armsom_menus" "$version" >> "$tmpdir/DEBIAN/postinst"
+	# Older packages owned uEnv.txt as a regular file. dpkg removes even a
+	# locally selected symlink when that pathname disappears from the package.
+	sed -i '$d' "$tmpdir/DEBIAN/preinst"
+	cat >> "$tmpdir/DEBIAN/preinst" <<'EOF'
+active=/boot/uEnv/uEnv.txt
+if [ "$1" = upgrade ] && { [ -L "$active" ] || [ -f "$active" ]; }; then
+    shipped=$(dpkg-query --control-show "$DPKG_MAINTSCRIPT_PACKAGE" md5sums 2>/dev/null |
+        awk '$2 == "boot/uEnv/uEnv.txt" {print $1}')
+    if [ -n "$shipped" ] && { [ -L "$active" ] || ! echo "$shipped  $active" | md5sum --status -c -; }; then
+        tmp=$(mktemp -d /boot/uEnv/.selector.XXXXXX)
+        cp -a -- "$active" "$tmp/selector"
+        mv -Tf -- "$tmp/selector" /boot/uEnv/.uEnv.txt.kernel-upgrade
+        rmdir "$tmp"
+    fi
+fi
+exit 0
+EOF
+fi
+cat "$srctree/scripts/package/postinst_patch" >> "$tmpdir/DEBIAN/postinst"
 chmod 755 "$tmpdir/DEBIAN/postinst"
 
 if [ "$ARCH" != "um" ]; then

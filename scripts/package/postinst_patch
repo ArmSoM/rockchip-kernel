@@ -2,6 +2,59 @@
 
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
+if [ -n "${ARMSOM_MENUS:-}" ]; then
+	menudir=/boot/uEnv
+	active=$menudir/uEnv.txt
+	saved=$menudir/.uEnv.txt.kernel-upgrade
+
+	# dpkg may have removed the selector owned by a previous package.
+	if [ -L "$saved" ] || [ -f "$saved" ]; then
+		if [ ! -e "$active" ] && [ ! -L "$active" ]; then
+			mv -T -- "$saved" "$active"
+		else
+			rm -f -- "$saved"
+		fi
+	fi
+
+	update_release() {
+		[ -f "$1" ] && [ ! -L "$1" ] || return 0
+		if ! grep -Fxq "uname_r=$ARMSOM_KERNEL_RELEASE" "$1"; then
+			if grep -q '^uname_r=' "$1"; then
+				sed -i "s/^uname_r=.*/uname_r=$ARMSOM_KERNEL_RELEASE/" "$1"
+			else
+				printf '\nuname_r=%s\n' "$ARMSOM_KERNEL_RELEASE" >> "$1"
+			fi
+		fi
+	}
+
+	for menu in $ARMSOM_MENUS; do
+		update_release "$menudir/$menu"
+	done
+
+	if [ ! -e "$active" ] && [ ! -L "$active" ] && [ ! -e /boot/build-host ]; then
+		# The first DT compatible identifies the board. Only select a menu
+		# shipped by this platform's package. EVBs use the generic menu.
+		name=uEnvArmsom.txt
+		if [ -r /proc/device-tree/compatible ]; then
+			IFS= read -r -d '' compatible < /proc/device-tree/compatible || :
+			for menu in $ARMSOM_MENUS; do
+				if [ "$menu" = "uEnv${compatible#*-}.txt" ] && [ -f "$menudir/$menu" ]; then
+					name=$menu
+					break
+				fi
+			done
+		fi
+		if [ -f "$menudir/$name" ]; then
+			ln -s -- "$name" "$active"
+		fi
+	fi
+
+	# A locally managed selector can also refer to a separate custom menu.
+	target=$(readlink -e -- "$active") || target=
+	case "$target" in "$menudir"/*) update_release "$target" ;; esac
+	exit 0
+fi
+
 board_info() {
 	if [[ "$2" == "rk3576" ]]; then
 		case $1 in
