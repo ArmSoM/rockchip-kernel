@@ -2,6 +2,13 @@
 /plugin/;
 
 / {
+	metadata {
+		title = "pwm15-m2";
+		compatible = "rockchip,rk3588s-armsom-sige7s", "rockchip,rk3588-armsom-w3";
+		exclusive = "pwm15", "GPIO1_C6";
+		description = "Use the SiGe7 PWM15-M3 overlay for J4 pin 29.";
+	};
+
 	fragment@0 {
 		target = <&pwm15>;
 

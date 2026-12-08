@@ -8,6 +8,13 @@
 /plugin/;
 
 / {
+	metadata {
+		title = "MemryX PCIe MMIO window";
+		category = "pcie";
+		exclusive = "pcie3x4";
+		description = "Increase the PCIe3x4 MMIO window for a MemryX accelerator in the M.2 slot. Requires a matching kernel driver.";
+	};
+
     fragment@0 {
         target = <&pcie3x4>;
 

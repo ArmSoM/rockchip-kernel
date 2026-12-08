@@ -7,6 +7,14 @@
 #include <dt-bindings/pinctrl/rockchip.h>
 
 / {
+	metadata {
+		title = "ArmSoM Camera Module 1 (OV13850, J12 CAM0)";
+		category = "camera";
+		compatible = "rockchip,rk3588-armsom-sige7";
+		exclusive = "camera-j12", "i2c3", "GPIO1_D6", "GPIO1_B0", "GPIO4_A0";
+		description = "J12 uses four CSI-2 lanes, a 24 MHz camera clock on pin 20 and I2C3-M0 at 0x10. The on-board USB-C controller shares this I2C route.";
+	};
+
 	fragment@0 {
 		target = <&i2c3>;
 

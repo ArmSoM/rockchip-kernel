@@ -2,6 +2,12 @@
 /plugin/;
 
 / {
+	metadata {
+		title = "uart2-m2";
+		exclusive = "uart2", "GPIO3_B1", "GPIO3_B2";
+		description = "SiGe7 J4: TX 36, RX 38. This option disables the FIQ debug console.";
+	};
+
 
 	fragment@0 {
 		target = <&fiq_debugger>;

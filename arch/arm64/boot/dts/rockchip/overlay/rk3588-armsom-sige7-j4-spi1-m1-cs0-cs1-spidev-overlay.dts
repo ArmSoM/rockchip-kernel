@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/dts-v1/;
+/plugin/;
+
+/ {
+	metadata {
+		title = "spi1-m1-cs0-cs1-spidev";
+		category = "misc";
+		compatible = "rockchip,rk3588-armsom-sige7";
+		exclusive = "spi1", "GPIO3_B7", "GPIO3_C0", "GPIO3_C1", "GPIO3_C2", "GPIO3_C3";
+		description = "SiGe7 J4: MOSI 15, MISO 13, SCLK 11, CS0 32, CS1 7. Both chip selects use spidev.";
+	};
+};
+
+&spi1 {
+	status = "okay";
+	#address-cells = <1>;
+	#size-cells = <0>;
+	pinctrl-names = "default";
+	pinctrl-0 = <&spi1m1_cs0 &spi1m1_cs1 &spi1m1_pins>;
+
+	spidev@0 {
+		compatible = "rockchip,spidev";
+		reg = <0>;
+		spi-max-frequency = <50000000>;
+	};
+
+	spidev@1 {
+		compatible = "rockchip,spidev";
+		reg = <1>;
+		spi-max-frequency = <50000000>;
+	};
+};

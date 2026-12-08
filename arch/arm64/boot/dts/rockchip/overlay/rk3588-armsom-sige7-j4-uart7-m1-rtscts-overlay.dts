@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/dts-v1/;
+/plugin/;
+
+/ {
+	metadata {
+		title = "uart7-m1-rtscts";
+		category = "misc";
+		compatible = "rockchip,rk3588-armsom-sige7";
+		exclusive = "uart7", "GPIO3_C0", "GPIO3_C1", "GPIO3_C2", "GPIO3_C3";
+		description = "SiGe7 J4: TX 13, RX 11, RTSn 32, CTSn 7. Enable RTS/CTS on the serial port.";
+	};
+};
+
+&uart7 {
+	status = "okay";
+	pinctrl-names = "default";
+	pinctrl-0 = <&uart7m1_xfer &uart7m1_rtsn &uart7m1_ctsn>;
+	uart-has-rtscts;
+};

@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/dts-v1/;
+/plugin/;
+
+/ {
+	metadata {
+		title = "pwm6-m2";
+		category = "misc";
+		compatible = "rockchip,rk3588-armsom-sige7";
+		exclusive = "pwm6", "GPIO4_C5";
+		description = "SiGe7 J4: PWM on pin 28. The onboard red LED follows the signal on this pin.";
+	};
+};
+
+&work_led {
+	status = "disabled";
+};
+
+&pwm6 {
+	status = "okay";
+	pinctrl-0 = <&pwm6m2_pins>;
+};

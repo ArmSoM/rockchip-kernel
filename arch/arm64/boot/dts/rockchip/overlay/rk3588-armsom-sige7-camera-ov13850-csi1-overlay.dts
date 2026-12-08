@@ -7,7 +7,14 @@
 #include <dt-bindings/pinctrl/rockchip.h>
 
 / {
-	
+	metadata {
+		title = "ArmSoM Camera Module 1 (OV13850, J25 CAM1)";
+		category = "camera";
+		compatible = "rockchip,rk3588-armsom-sige7";
+		exclusive = "camera-j25", "GPIO1_B7", "GPIO3_A2", "GPIO3_A0";
+		description = "J25 uses four CSI-2 lanes and I2C4-M1 at 0x10. The 24 MHz camera clock on pin 20 shares GPIO1_B7 with J4 pin 31 (PWM13-M2).";
+	};
+
 	fragment@0 {
 		target = <&i2c4>;
 

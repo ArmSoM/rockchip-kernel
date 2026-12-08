@@ -2,6 +2,12 @@
 /plugin/;
 
 / {
+	metadata {
+		title = "pwm7-m3";
+		exclusive = "pwm7", "GPIO4_C6";
+		description = "SiGe7 J4: PWM on pin 27.";
+	};
+
 
 	fragment@0 {
 		target = <&pwm7>;

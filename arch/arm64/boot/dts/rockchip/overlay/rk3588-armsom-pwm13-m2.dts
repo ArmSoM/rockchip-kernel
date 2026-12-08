@@ -2,6 +2,12 @@
 /plugin/;
 
 / {
+	metadata {
+		title = "pwm13-m2";
+		exclusive = "pwm13", "GPIO1_B7";
+		description = "SiGe7 J4: PWM on pin 31, shared with the J25 CAM1 master clock. Disconnect the camera when using PWM.";
+	};
+
 	fragment@0 {
 		target = <&pwm13>;
 

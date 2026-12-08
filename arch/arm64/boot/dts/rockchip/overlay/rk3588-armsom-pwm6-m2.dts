@@ -2,6 +2,13 @@
 /plugin/;
 
 / {
+	metadata {
+		title = "pwm6-m2";
+		compatible = "rockchip,rk3588s-armsom-sige7s", "rockchip,rk3588-armsom-w3";
+		exclusive = "pwm6", "GPIO4_C5";
+		description = "Use the SiGe7 J4-specific overlay to release the red LED from the GPIO driver.";
+	};
+
 
 	fragment@0 {
 		target = <&pwm6>;

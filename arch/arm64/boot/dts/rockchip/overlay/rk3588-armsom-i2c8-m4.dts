@@ -2,6 +2,12 @@
 /plugin/;
 
 / {
+	metadata {
+		title = "i2c8-m4";
+		exclusive = "i2c8", "GPIO3_C2", "GPIO3_C3";
+		description = "SiGe7 J4: SCL 32, SDA 7. Connect external 3.3 V pull-ups.";
+	};
+
 
 	fragment@0 {
 		target = <&i2c8>;

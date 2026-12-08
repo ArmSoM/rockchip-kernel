@@ -2,6 +2,12 @@
 /plugin/;
 
 / {
+	metadata {
+		title = "uart3-m1";
+		exclusive = "uart3", "GPIO3_B5", "GPIO3_B6";
+		description = "SiGe7 J4: TX 12, RX 35.";
+	};
+
 	fragment@0 {
 		target = <&uart3>;
 

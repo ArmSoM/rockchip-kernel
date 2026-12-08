@@ -2,6 +2,12 @@
 /plugin/;
 
 / {
+	metadata {
+		title = "uart2-m0";
+		exclusive = "uart2", "GPIO0_B5", "GPIO0_B6";
+		description = "SiGe7 J4: TX 8, RX 10. This option replaces the FIQ debug console.";
+	};
+
 
 	fragment@0 {
 		target = <&uart2>;

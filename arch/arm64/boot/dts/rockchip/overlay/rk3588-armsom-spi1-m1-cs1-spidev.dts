@@ -2,6 +2,12 @@
 /plugin/;
 
 / {
+	metadata {
+		title = "spi1-m1-cs1-spidev";
+		exclusive = "spi1", "GPIO3_B7", "GPIO3_C0", "GPIO3_C1", "GPIO3_C3";
+		description = "SiGe7 J4: MOSI 15, MISO 13, SCLK 11, CS1 7.";
+	};
+
 
 	fragment@0 {
 		target = <&spi1>;

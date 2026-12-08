@@ -7,6 +7,14 @@
 #include <dt-bindings/display/drm_mipi_dsi.h>
 
 / {
+	metadata {
+		title = "ArmSoM 10HD (1200x1920, J23)";
+		category = "display";
+		compatible = "rockchip,rk3588-armsom-sige7";
+		exclusive = "dsi1", "pwm2", "GPIO4_C2", "GPIO3_A1", "GPIO1_C4", "GPIO2_C2", "GPIO2_C1", "GPIO0_D3", "GPIO0_C6";
+		description = "J23 uses four DSI1 lanes on VP3. The backlight uses PWM2-M2, which shares PWM2 with J4 pin 36. Goodix touch at 0x14 shares I2C6-M0 with the RTC.";
+	};
+
 	fragment@0 {
 		target-path = "/";
 
@@ -39,6 +47,7 @@
 			dsi1_backlight: dsi1-backlight {
 				status = "okay";
 				compatible = "pwm-backlight";
+				power-supply = <&vcc5v0_lcd_n>;
 				pwms = <&pwm2 0 25000 0>;
 				brightness-levels = <
 			 		0  20  20  21  21  22  22  23

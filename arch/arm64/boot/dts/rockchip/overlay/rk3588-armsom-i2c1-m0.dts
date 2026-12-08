@@ -2,6 +2,13 @@
 /plugin/;
 
 / {
+	metadata {
+		title = "i2c1-m0";
+		compatible = "rockchip,rk3588s-armsom-sige7s", "rockchip,rk3588-armsom-w3";
+		exclusive = "i2c1", "GPIO0_B5", "GPIO0_B6";
+		description = "SiGe7 uses I2C1-M2 for its NPU regulator.";
+	};
+
 
 	fragment@0 {
 		target = <&fiq_debugger>;

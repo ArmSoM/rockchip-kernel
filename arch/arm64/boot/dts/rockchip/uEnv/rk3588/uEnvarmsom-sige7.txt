@@ -5,18 +5,16 @@ cmdline="earlyprintk console=ttyFIQ0 console=tty1 consoleblank=0 loglevel=7 root
 enable_uboot_overlays=1
 #overlay_start
 
-#40pin
+# menu-group: 40-pin header (J4)
+# I2C0 and I2C1 are reserved for the onboard voltage regulators.
+# I2C3 and I2C7 are reserved for USB-C PD, CAM0 and the ES8316 codec.
 #dtoverlay=/dtb/overlay/rk3588-armsom-can1-m0.dtbo
 #dtoverlay=/dtb/overlay/rk3588-armsom-can1-m1.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-i2c0-m1.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-i2c1-m0.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-i2c3-m1.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-i2c7-m3.dtbo
 #dtoverlay=/dtb/overlay/rk3588-armsom-i2c8-m4.dtbo
 #dtoverlay=/dtb/overlay/rk3588-armsom-pwm2-m1.dtbo
 #dtoverlay=/dtb/overlay/rk3588-armsom-pwm3-m1.dtbo
 #dtoverlay=/dtb/overlay/rk3588-armsom-pwm5-m2.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-pwm6-m2.dtbo
+#dtoverlay=/dtb/overlay/rk3588-armsom-sige7-j4-pwm6-m2-overlay.dtbo
 #dtoverlay=/dtb/overlay/rk3588-armsom-pwm7-m3.dtbo
 #dtoverlay=/dtb/overlay/rk3588-armsom-pwm8-m0.dtbo
 #dtoverlay=/dtb/overlay/rk3588-armsom-pwm12-m0.dtbo
@@ -26,29 +24,30 @@ enable_uboot_overlays=1
 #dtoverlay=/dtb/overlay/rk3588-armsom-pwm14-m1.dtbo
 #dtoverlay=/dtb/overlay/rk3588-armsom-pwm15-m0.dtbo
 #dtoverlay=/dtb/overlay/rk3588-armsom-pwm15-m1.dtbo
-#dtoverlay=/dtb/overlay/rk3588-armsom-pwm15-m2.dtbo
+#dtoverlay=/dtb/overlay/rk3588-armsom-sige7-j4-pwm15-m3-overlay.dtbo
 #dtoverlay=/dtb/overlay/rk3588-armsom-spi0-m2-cs0-cs1-spidev.dtbo
 #dtoverlay=/dtb/overlay/rk3588-armsom-spi1-m1-cs0-spidev.dtbo
 #dtoverlay=/dtb/overlay/rk3588-armsom-spi1-m1-cs1-spidev.dtbo
+#dtoverlay=/dtb/overlay/rk3588-armsom-sige7-j4-spi1-m1-cs0-cs1-spidev-overlay.dtbo
 #dtoverlay=/dtb/overlay/rk3588-armsom-uart2-m0.dtbo
 #dtoverlay=/dtb/overlay/rk3588-armsom-uart2-m2.dtbo
 #dtoverlay=/dtb/overlay/rk3588-armsom-uart3-m1.dtbo
 #dtoverlay=/dtb/overlay/rk3588-armsom-uart4-m2.dtbo
 #dtoverlay=/dtb/overlay/rk3588-armsom-uart7-m1.dtbo
+#dtoverlay=/dtb/overlay/rk3588-armsom-sige7-j4-uart7-m1-rtscts-overlay.dtbo
 #dtoverlay=/dtb/overlay/rk3588-armsom-uart7-m2.dtbo
+#dtoverlay=/dtb/overlay/rk3588-armsom-sige7-j4-i2s2-m1-overlay.dtbo
 
-
-# Display
+# menu-group: Display
 #dtoverlay=/dtb/overlay/rk3588-armsom-sige7-display-1200x1900-10.1hd-overlay.dtbo
 
-# CAM0
+# menu-group: Cameras
+# CAM0 (J12)
 #dtoverlay=/dtb/overlay/rk3588-armsom-sige7-camera-ov13850-csi0-overlay.dtbo
-# CAM1
+# CAM1 (J25)
 #dtoverlay=/dtb/overlay/rk3588-armsom-sige7-camera-ov13850-csi1-overlay.dtbo
 
-# Overlay to expand PCIe3x4 MMIO ranges for MemryX AI Accelerator.
+# menu-group: PCIe
 #dtoverlay=/dtb/overlay/rk3588-pcie3x4-memryx.dtbo
 
-
 #overlay_end
-

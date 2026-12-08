@@ -2,6 +2,12 @@
 /plugin/;
 
 / {
+	metadata {
+		title = "can1-m0";
+		exclusive = "can1", "GPIO3_B5", "GPIO3_B6";
+		description = "SiGe7 J4: RX 12, TX 35. Requires an external CAN transceiver.";
+	};
+
 	fragment@0 {
 		target = <&can1>;
 

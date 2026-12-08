@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/dts-v1/;
+/plugin/;
+
+/ {
+	metadata {
+		title = "i2s2-m1";
+		category = "audio";
+		compatible = "rockchip,rk3588-armsom-sige7";
+		exclusive = "i2s2", "GPIO3_B5", "GPIO3_B6", "GPIO3_B2", "GPIO3_B3";
+		description = "SiGe7 J4: SCLK 12, LRCK 35, SDIN 38, SDOUT 40. J4 does not expose MCLK. Streaming requires a compatible device and an ALSA sound-card configuration.";
+	};
+};
+
+&i2s2_2ch {
+	status = "okay";
+};

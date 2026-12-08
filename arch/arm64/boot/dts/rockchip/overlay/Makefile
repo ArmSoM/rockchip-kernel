@@ -178,6 +178,11 @@ dtbo-$(CONFIG_CPU_RK3588) += \
 	rk3588-armsom-spi0-m2-cs0-cs1-spidev.dtbo \
 	rk3588-armsom-spi1-m1-cs0-spidev.dtbo \
 	rk3588-armsom-spi1-m1-cs1-spidev.dtbo \
+	rk3588-armsom-sige7-j4-pwm6-m2-overlay.dtbo \
+	rk3588-armsom-sige7-j4-pwm15-m3-overlay.dtbo \
+	rk3588-armsom-sige7-j4-spi1-m1-cs0-cs1-spidev-overlay.dtbo \
+	rk3588-armsom-sige7-j4-uart7-m1-rtscts-overlay.dtbo \
+	rk3588-armsom-sige7-j4-i2s2-m1-overlay.dtbo \
 	rk3588-armsom-sige7-camera-imx415-4k-overlay.dtbo \
 	rk3588-armsom-sige7-camera-ov13850-csi0-overlay.dtbo \
 	rk3588-armsom-sige7-camera-ov13850-csi1-overlay.dtbo \

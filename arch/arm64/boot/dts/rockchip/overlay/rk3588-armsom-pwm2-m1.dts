@@ -2,6 +2,12 @@
 /plugin/;
 
 / {
+	metadata {
+		title = "pwm2-m1";
+		exclusive = "pwm2", "GPIO3_B1";
+		description = "SiGe7 J4: PWM on pin 36. The 10HD display uses PWM2 for backlight.";
+	};
+
 
 	fragment@0 {
 		target = <&pwm2>;
