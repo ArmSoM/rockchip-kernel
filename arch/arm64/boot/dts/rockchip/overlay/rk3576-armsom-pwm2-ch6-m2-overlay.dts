@@ -2,6 +2,12 @@
 /plugin/;
 
 / {
+	metadata {
+		title = "pwm2-ch6-m2";
+		exclusive = "pwm2-ch6", "GPIO2_D6";
+		description = "SiGe5 J4: PWM output on pin 28, shared with the J12 camera clock.";
+	};
+
 	fragment@0 {
 		target = <&pwm2_8ch_6>;
 

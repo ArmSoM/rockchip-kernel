@@ -1,0 +1,21 @@
+/dts-v1/;
+/plugin/;
+
+/ {
+	metadata {
+		title = "pwm2-ch6-m1";
+		compatible = "rockchip,rk3588-armsom-sige5";
+		exclusive = "pwm2-ch6", "GPIO4_C4";
+		description = "SiGe5 J4: PWM output on pin 24.";
+	};
+
+	fragment@0 {
+		target = <&pwm2_8ch_6>;
+
+		__overlay__ {
+			status = "okay";
+			pinctrl-names = "active";
+			pinctrl-0 = <&pwm2m1_ch6>;
+		};
+	};
+};

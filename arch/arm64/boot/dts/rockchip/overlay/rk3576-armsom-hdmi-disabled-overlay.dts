@@ -12,6 +12,7 @@
         category = "display";
         compatible = "rockchip,rk3576-armsom-cm5-io", "rockchip,rk3588-armsom-sige5";
         exclusive = "hdmi";
+        description = "Disable the HDMI output.";
     };
 
     fragment@0 {

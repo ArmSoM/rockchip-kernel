@@ -5,11 +5,12 @@ cmdline="earlyprintk console=ttyFIQ0 console=tty1 consoleblank=0 loglevel=7 root
 enable_uboot_overlays=1
 #overlay_start
 
-#40pin
+# menu-group: 40-pin header (J4)
+# I2C3 is reserved for the onboard ES8388 codec.
+# PWM2 channel 7 is reserved for the onboard fan.
 #dtoverlay=/dtb/overlay/rk3576-armsom-can1-m1-overlay.dtbo
-#dtoverlay=/dtb/overlay/rk3576-armsom-i2c3-m1-overlay.dtbo
 #dtoverlay=/dtb/overlay/rk3576-armsom-i2c4-m3-overlay.dtbo
-#dtoverlay=/dtb/overlay/rk3576-armsom-i2c6-m3-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3576-armsom-sige5-j4-i2c6-m3-overlay.dtbo
 #dtoverlay=/dtb/overlay/rk3576-armsom-i2c8-m2-overlay.dtbo
 #dtoverlay=/dtb/overlay/rk3576-armsom-pwm0-ch0-m0-overlay.dtbo
 #dtoverlay=/dtb/overlay/rk3576-armsom-pwm0-ch0-m3-overlay.dtbo
@@ -17,27 +18,26 @@ enable_uboot_overlays=1
 #dtoverlay=/dtb/overlay/rk3576-armsom-pwm2-ch2-m1-overlay.dtbo
 #dtoverlay=/dtb/overlay/rk3576-armsom-pwm2-ch3-m1-overlay.dtbo
 #dtoverlay=/dtb/overlay/rk3576-armsom-pwm2-ch5-m1-overlay.dtbo
-#dtoverlay=/dtb/overlay/rk3576-armsom-pwm2-ch6-m1-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3576-armsom-sige5-j4-pwm2-ch6-m1-overlay.dtbo
 #dtoverlay=/dtb/overlay/rk3576-armsom-pwm2-ch6-m2-overlay.dtbo
-#dtoverlay=/dtb/overlay/rk3576-armsom-pwm2-ch7-m2-overlay.dtbo
 #dtoverlay=/dtb/overlay/rk3576-armsom-spi4-m0-overlay.dtbo
 #dtoverlay=/dtb/overlay/rk3576-armsom-uart2-m2-overlay.dtbo
 #dtoverlay=/dtb/overlay/rk3576-armsom-uart6-m3-overlay.dtbo
 #dtoverlay=/dtb/overlay/rk3576-armsom-uart7-m0-overlay.dtbo
 #dtoverlay=/dtb/overlay/rk3576-armsom-uart10-m2-overlay.dtbo
 
-
-# Display
-#vp0
+# menu-group: Display
+# VP0
 #dtoverlay=/dtb/overlay/rk3576-armsom-hdmi-disabled-overlay.dtbo
-#vp1
+# VP1
 #dtoverlay=/dtb/overlay/rk3576-armsom-sige5-display-1200x1900-10.1hd-overlay.dtbo
-#vp2
+# VP2
 #dtoverlay=/dtb/overlay/rk3576-armsom-dp-disabled-overlay.dtbo
 
-# CAM0
+# menu-group: Cameras
+# CAM0 (J12)
 #dtoverlay=/dtb/overlay/rk3576-armsom-sige5-camera-ov13850-cs0-overlay.dtbo
-# CAM1
+# CAM1 (J25)
 #dtoverlay=/dtb/overlay/rk3576-armsom-sige5-camera-ov13850-cs1-overlay.dtbo
 
 #overlay_end

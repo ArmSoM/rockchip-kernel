@@ -1,9 +1,15 @@
 /dts-v1/;
 /plugin/;
 
-#include <dt-bindings/clock/rk3588-cru.h>
+#include <dt-bindings/clock/rockchip,rk3576-cru.h>
 
 / {
+	metadata {
+		title = "can1-m1";
+		exclusive = "can1", "GPIO4_C6", "GPIO4_C7";
+		description = "Enable CAN1 M1. SiGe5 J4: TX 21, RX 23. Requires an external CAN transceiver.";
+	};
+
 	fragment@0 {
 		target = <&can1>;
 

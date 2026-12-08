@@ -2,6 +2,13 @@
 /plugin/;
 
 / {
+	metadata {
+		title = "pwm2-ch6-m1";
+		compatible = "rockchip,rk3576-armsom-aim5-io";
+		exclusive = "pwm2-ch6", "GPIO2_D6";
+		description = "Legacy AIM5 IO entry. This overlay selects the PWM2 channel 6 M2 pin.";
+	};
+
 	fragment@0 {
 		target = <&pwm2_8ch_6>;
 

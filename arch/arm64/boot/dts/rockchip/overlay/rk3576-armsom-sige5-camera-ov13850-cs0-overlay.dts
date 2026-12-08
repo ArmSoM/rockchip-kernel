@@ -7,6 +7,14 @@
 #include <dt-bindings/pinctrl/rockchip.h>
 
 / {
+    metadata {
+        title = "ArmSoM Camera Module 1 (OV13850, J12 CAM0)";
+        category = "camera";
+        compatible = "rockchip,rk3588-armsom-sige5";
+        exclusive = "GPIO2_D6";
+        description = "J12 uses four CSI-2 lanes and I2C5-M3 at 0x10. The 24 MHz camera clock on pin 20 shares GPIO2_D6 with PWM2_CH6_M2 on the 40-pin header.";
+    };
+
     fragment@0 {
         target = <&i2c5>;
         __overlay__ {

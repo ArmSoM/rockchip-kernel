@@ -2,6 +2,12 @@
 /plugin/;
 
 / {
+	metadata {
+		title = "pwm1-ch0-m3";
+		exclusive = "pwm1-ch0", "GPIO3_A4";
+		description = "SiGe5 J4: PWM output on pin 7.";
+	};
+
 	fragment@0 {
 		target = <&pwm1_6ch_0>;
 

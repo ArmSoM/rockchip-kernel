@@ -1,0 +1,21 @@
+/dts-v1/;
+/plugin/;
+
+/ {
+	metadata {
+		title = "i2c6-m3";
+		compatible = "rockchip,rk3588-armsom-sige5";
+		exclusive = "i2c6", "GPIO4_C6", "GPIO4_C7";
+		description = "SiGe5 J4: SCL 21, SDA 23.";
+	};
+
+	fragment@0 {
+		target = <&i2c6>;
+
+		__overlay__ {
+			status = "okay";
+			pinctrl-names = "default";
+			pinctrl-0 = <&i2c6m3_xfer>;
+		};
+	};
+};

@@ -5,6 +5,12 @@
 #include <dt-bindings/pinctrl/rockchip.h>
 
 / {
+	metadata {
+		title = "spi4-m0";
+		exclusive = "spi4", "GPIO4_C5", "GPIO4_C6", "GPIO4_C7", "GPIO4_C4";
+		description = "SiGe5 J4: MOSI 19, MISO 21, SCLK 23, CS0 24.";
+	};
+
 	fragment@0 {
 		target = <&spi4>;
 

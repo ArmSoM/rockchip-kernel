@@ -2,6 +2,12 @@
 /plugin/;
 
 / {
+	metadata {
+		title = "i2c8-m2";
+		exclusive = "i2c8", "GPIO2_B7", "GPIO2_B6";
+		description = "SiGe5 J4: SDA 16, SCL 18.";
+	};
+
 	fragment@0 {
 		target = <&i2c8>;
 

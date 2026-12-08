@@ -2,6 +2,13 @@
 /plugin/;
 
 / {
+	metadata {
+		title = "pwm2-ch7-m2";
+		compatible = "rockchip,rk3576-armsom-aim5-io";
+		exclusive = "pwm2-ch7", "GPIO2_D7";
+		description = "Enable PWM2 channel 7 M2 on AIM5 IO. SiGe5 uses this channel for the onboard fan.";
+	};
+
 	fragment@0 {
 		target = <&pwm2_8ch_7>;
 
