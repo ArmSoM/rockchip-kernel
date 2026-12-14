@@ -18,7 +18,7 @@
 
 / {
 	model = "ArmSoM Sige5";
-	compatible = "rockchip,rk3588-armsom-sige5", "rockchip,rk3576";
+	compatible = "rockchip,rk3576-armsom-sige5", "rockchip,rk3576";
 
 	dp0_sound: dp0-sound {
 		compatible = "rockchip,hdmi";

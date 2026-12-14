@@ -10,7 +10,7 @@
     metadata {
         title = "ArmSoM Camera Module 1 (OV13850, J25 CAM1)";
         category = "camera";
-        compatible = "rockchip,rk3588-armsom-sige5";
+        compatible = "rockchip,rk3576-armsom-sige5";
         exclusive = "I2C4_M3_UART2";
         description = "J25 uses four CSI-2 lanes and I2C4-M3 at 0x10. Devices on the 40-pin header can share I2C4-M3 using other addresses. UART2-M2 uses the same pins.";
     };

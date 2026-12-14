@@ -4,7 +4,7 @@
 / {
 	metadata {
 		title = "i2c6-m3";
-		compatible = "rockchip,rk3588-armsom-sige5";
+		compatible = "rockchip,rk3576-armsom-sige5";
 		exclusive = "i2c6", "GPIO4_C6", "GPIO4_C7";
 		description = "SiGe5 J4: SCL 21, SDA 23.";
 	};

@@ -14,7 +14,7 @@
 
 / {
 	model = "ArmSoM CM5 CM4 NANO B IO";
-	compatible = "armsom,rk3588-armsom-cm5-cm4-nano-b-io", "rockchip,rk3576";
+	compatible = "armsom,rk3576-armsom-cm5-cm4-nano-b-io", "rockchip,rk3576";
 
 	/delete-node/ chosen;
 
