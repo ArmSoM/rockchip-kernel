@@ -1,0 +1,184 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/dts-v1/;
+/plugin/;
+
+/* Sige5 J25 (CAM1), ArmSoM DC132_CAMFPC v1.0 */
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/pinctrl/rockchip.h>
+
+/ {
+	metadata {
+		title = "ArmSoM DC132 (SC132GS, J25 CAM1)";
+		category = "camera";
+		compatible = "rockchip,rk3576-armsom-sige5";
+		exclusive = "SIGE5_CAM1", "I2C4_M3_UART2";
+		description = "J25 I2C4-M3, 0x30, two lanes. Avoid UART2-M2 and 0x30 on J4.";
+	};
+};
+
+/* CN1 pins 20 and 22 are NC. The sensor table assumes a local 24 MHz clock. */
+&{/} {
+	dc132_clk1: clock-dc132-cam1 {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <24000000>;
+	};
+};
+
+&i2c4 {
+	status = "okay";
+	#address-cells = <1>;
+	#size-cells = <0>;
+	pinctrl-names = "default";
+	pinctrl-0 = <&i2c4m3_xfer>;
+
+	/* Last overlay wins if a manually edited uEnv enables both cameras. */
+	ov13850_1@10 {
+		reg = <0x10>;
+		status = "disabled";
+	};
+
+	sc132gs@30 {
+		status = "okay";
+		compatible = "smartsens,sc132gs";
+		reg = <0x30>;
+		clocks = <&dc132_clk1>;
+		clock-names = "xvclk";
+		vcc-supply = <&vcc_3v3_s0>;
+		/* CN1 pin 23 is STROBE on this FPC. Do not drive it as PWDN. */
+		reset-gpios = <&gpio3 RK_PC5 GPIO_ACTIVE_LOW>;
+		rockchip,camera-module-index = <1>;
+		rockchip,camera-module-facing = "back";
+		rockchip,camera-module-name = "DC132-25MM-22P";
+		rockchip,camera-module-lens-name = "3464V1";
+
+		port {
+			dc132_1_out: endpoint {
+				remote-endpoint = <&dc132_1_phy_in>;
+				data-lanes = <1 2>;
+				link-frequencies = /bits/ 64 <300000000>;
+			};
+		};
+	};
+};
+
+&csi2_dphy0_hw {
+	status = "okay";
+};
+
+&csi2_dphy1_hw {
+	status = "okay";
+};
+
+&csi2_dphy3 {
+	status = "okay";
+
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		port@0 {
+			reg = <0>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			dc132_1_phy_in: endpoint@1 {
+				reg = <1>;
+				remote-endpoint = <&dc132_1_out>;
+				data-lanes = <1 2>;
+			};
+		};
+
+		port@1 {
+			reg = <1>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			dc132_1_phy_out: endpoint@0 {
+				reg = <0>;
+				remote-endpoint = <&dc132_1_csi_in>;
+			};
+		};
+	};
+};
+
+&mipi3_csi2 {
+	status = "okay";
+
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		port@0 {
+			reg = <0>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			dc132_1_csi_in: endpoint@1 {
+				reg = <1>;
+				remote-endpoint = <&dc132_1_phy_out>;
+			};
+		};
+
+		port@1 {
+			reg = <1>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			dc132_1_csi_out: endpoint@0 {
+				reg = <0>;
+				remote-endpoint = <&dc132_1_cif_in>;
+			};
+		};
+	};
+};
+
+&rkcif {
+	status = "okay";
+};
+
+&rkcif_mipi_lvds3 {
+	status = "okay";
+
+	port {
+		dc132_1_cif_in: endpoint {
+			remote-endpoint = <&dc132_1_csi_out>;
+		};
+	};
+};
+
+&rkcif_mipi_lvds3_sditf {
+	status = "okay";
+
+	port {
+		dc132_1_sditf_out: endpoint {
+			remote-endpoint = <&dc132_1_isp_in>;
+		};
+	};
+};
+
+&rkcif_mmu {
+	status = "okay";
+};
+
+&rkisp {
+	status = "okay";
+};
+
+&rkisp_mmu {
+	status = "okay";
+};
+
+&rkisp_vir0 {
+	status = "okay";
+
+	port {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		dc132_1_isp_in: endpoint@0 {
+			reg = <0>;
+			remote-endpoint = <&dc132_1_sditf_out>;
+		};
+	};
+};

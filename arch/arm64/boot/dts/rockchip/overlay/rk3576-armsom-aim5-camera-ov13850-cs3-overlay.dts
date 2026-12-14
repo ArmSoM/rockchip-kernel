@@ -7,6 +7,14 @@
 #include <dt-bindings/pinctrl/rockchip.h>
 
 / {
+	metadata {
+		title = "ArmSoM Camera Module 1 (OV13850, J24 CAM3)";
+		category = "camera";
+		compatible = "rockchip,rk3576-armsom-aim5-io";
+		exclusive = "AIM5_CAM3", "GPIO2_D7";
+		description = "J24 I2C0-M0, 0x10, four lanes. The camera clock shares GPIO2_D7 with PWM2_CH7_M2.";
+	};
+
 	fragment@0 {
 		target = <&i2c0>;
 		__overlay__ {
@@ -15,6 +23,12 @@
             status = "okay";
             pinctrl-names = "default";
             pinctrl-0 = <&i2c0m0_xfer>;
+
+            /* Last overlay wins if a manually edited uEnv enables both cameras. */
+            sc132gs@30 {
+                reg = <0x30>;
+                status = "disabled";
+            };
 
             ov13850_1: ov13850_1@10 {
                 status = "okay";
@@ -54,7 +68,7 @@
 		};
 	};
 
-/* 4.  ov13850_1 (i2c0) -> csi2_dcphy0 -> mipi0_csi2 -> rkcif_mipi_lvds -> isp_vir2 */
+/* 4. ov13850_1 (i2c0) -> csi2_dphy0 -> mipi0_csi2 (DCPHY0) -> rkcif_mipi_lvds -> isp_vir2 */
 	fragment@3 {
 		target = <&csi2_dphy0>;
 		__overlay__ {

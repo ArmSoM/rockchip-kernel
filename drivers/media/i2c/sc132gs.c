@@ -9,15 +9,22 @@
  * V0.0X01.0X04 add quick stream on/off
  * V0.0X01.0X05 add function g_mbus_config
  * V0.0X01.0X06 add function reset gpio control
- * V0.0X01.0X06 add 2-lane mode as default
+ * V0.0X01.0X07 add 2-lane mode as default
+ * V0.0X01.0X08 honor CSI-2 lane count and support single-supply modules
+ * V0.0X01.0X09 allow 600 Mbps per lane with a 24 MHz input clock
+ * V0.0X01.0X0A respect XSHUTDN and I2C power-up timing
+ * V0.0X01.0X0B set frame intervals through vertical blanking and report NO_HDR
  */
 
 #include <linux/clk.h>
 #include <linux/device.h>
 #include <linux/delay.h>
+#include <linux/gcd.h>
 #include <linux/gpio/consumer.h>
 #include <linux/i2c.h>
+#include <linux/math64.h>
 #include <linux/module.h>
+#include <linux/of_graph.h>
 #include <linux/pm_runtime.h>
 #include <linux/regulator/consumer.h>
 #include <linux/sysfs.h>
@@ -30,15 +37,17 @@
 #include <media/v4l2-subdev.h>
 #include <linux/pinctrl/consumer.h>
 
-#define DRIVER_VERSION			KERNEL_VERSION(0, 0x01, 0x07)
+#define DRIVER_VERSION			KERNEL_VERSION(0, 0x01, 0x0b)
 #ifndef V4L2_CID_DIGITAL_GAIN
 #define V4L2_CID_DIGITAL_GAIN		V4L2_CID_GAIN
 #endif
 
 #define MIPI_FREQ_180M			180000000
+#define MIPI_FREQ_300M			300000000
 #define MIPI_FREQ_360M			360000000
 
 #define PIXEL_RATE_WITH_180M		(MIPI_FREQ_180M * 2 / 10 * 2)
+#define PIXEL_RATE_WITH_300M		(MIPI_FREQ_300M * 2 / 10 * 2)
 #define PIXEL_RATE_WITH_360M		(MIPI_FREQ_360M * 2 / 8 * 1)
 
 #define SC132GS_XVCLK_FREQ		24000000
@@ -53,6 +62,7 @@
 #define SC132GS_REG_EXPOSURE		0x3e00
 #define	SC132GS_EXPOSURE_MIN		1
 #define	SC132GS_EXPOSURE_STEP		1
+#define SC132GS_EXPOSURE_MARGIN		8
 #define SC132GS_VTS_MAX			0xffff
 
 #define SC132GS_REG_COARSE_AGAIN	0x3e08
@@ -96,6 +106,7 @@ static const char * const sc132gs_supply_names[] = {
 enum {
 	LINK_FREQ_180M_INDEX,
 	LINK_FREQ_360M_INDEX,
+	LINK_FREQ_300M_INDEX,
 };
 
 struct regval {
@@ -106,7 +117,7 @@ struct regval {
 struct sc132gs_mode {
 	u32 width;
 	u32 height;
-	struct v4l2_fract max_fps;
+	u32 max_fps;
 	u32 hts_def;
 	u32 vts_def;
 	u32 exp_def;
@@ -123,6 +134,7 @@ struct sc132gs {
 	struct gpio_desc	*reset_gpio;
 	struct gpio_desc	*pwdn_gpio;
 	struct regulator_bulk_data supplies[SC132GS_NUM_SUPPLIES];
+	unsigned int		num_supplies;
 	struct pinctrl		*pinctrl;
 	struct pinctrl_state	*pins_default;
 	struct pinctrl_state	*pins_sleep;
@@ -140,10 +152,10 @@ struct sc132gs {
 	struct v4l2_ctrl	*h_flip;
 	struct v4l2_ctrl	*v_flip;
 	struct mutex		mutex;
-	struct v4l2_fract	cur_fps;
-	u32			cur_vts;
 	bool			streaming;
 	bool			power_on;
+	const struct sc132gs_mode *modes;
+	unsigned int		num_modes;
 	const struct sc132gs_mode *cur_mode;
 	u32			module_index;
 	const char		*module_facing;
@@ -268,15 +280,14 @@ static const struct regval sc132gs_1lane_8bit_regs[] = {
 	{0x36e9, 0x24},
 	{0x36f9, 0x24},
 
-	{0x0100, 0x01},
 	{REG_NULL, 0x00},
 };
 
 /*
  * Xclk 24Mhz
  * Pclk 72Mhz
- * linelength 1696(0x06a0)
- * framelength 2122(0x084a)
+ * linelength 1500 (0x02ee * 2)
+ * framelength 1400 (0x0578)
  * grabwindow_width 1080
  * grabwindow_height 1280
  * mipi 2 lane
@@ -391,7 +402,6 @@ static const struct regval sc132gs_2lane_10bit_regs[] = {
 	//PLL set
 	{0x36e9, 0x54},
 	{0x36f9, 0x50},
-	{0x0100, 0x01},
 
 	//gain >= 2
 	{0x33fa, 0x02},
@@ -400,16 +410,142 @@ static const struct regval sc132gs_2lane_10bit_regs[] = {
 	{REG_NULL, 0x00},
 };
 
+/*
+ * 24 MHz XCLK, 2 lanes, RAW10, 600 Mbps/lane. Based on the Rockchip
+ * sequence above with timing values from the SC132GS 0x42 9k full-well
+ * profile documented by Espressif (esp-video-components, 76da506371ee).
+ * The stream handler applies exposure/gain before enabling the output.
+ */
+static const struct regval sc132gs_2lane_60fps_regs[] = {
+	{0x0103, 0x01},
+	{0x0100, 0x00},
+	{0x36e9, 0x80},
+	{0x36f9, 0x80},
+	{0x3018, 0x32},
+	{0x3019, 0x0c},
+	{0x301a, 0xb4},
+	{0x301f, 0x42},
+	{0x3032, 0x20},
+	{0x3038, 0x44},
+	{0x3207, 0x17},
+	{0x320c, 0x02},
+	{0x320d, 0xee},
+	{0x320e, 0x05},
+	{0x320f, 0x78},
+	{0x3221, 0x00},
+	{0x3250, 0xcc},
+	{0x3251, 0x02},
+	{0x3252, 0x05},
+	{0x3253, 0x73},
+	{0x3254, 0x05},
+	{0x3255, 0x3b},
+	{0x3306, 0x78},
+	{0x330a, 0x00},
+	{0x330b, 0xc8},
+	{0x330f, 0x24},
+	{0x3314, 0x80},
+	{0x3315, 0x40},
+	{0x3317, 0xf0},
+	{0x331f, 0x12},
+	{0x3364, 0x00},
+	{0x3385, 0x41},
+	{0x3387, 0x41},
+	{0x3389, 0x09},
+	{0x33ab, 0x00},
+	{0x33ac, 0x00},
+	{0x33b1, 0x03},
+	{0x33b2, 0x12},
+	{0x33f8, 0x02},
+	{0x33fa, 0x01},
+	{0x3409, 0x08},
+	{0x34f0, 0xc0},
+	{0x34f1, 0x20},
+	{0x34f2, 0x03},
+	{0x3622, 0xf5},
+	{0x3630, 0x5c},
+	{0x3631, 0x80},
+	{0x3632, 0xc8},
+	{0x3633, 0x32},
+	{0x3638, 0x2a},
+	{0x3639, 0x07},
+	{0x363b, 0x48},
+	{0x363c, 0x83},
+	{0x363d, 0x10},
+	{0x36ea, 0x36},
+	{0x36eb, 0x04},
+	{0x36ec, 0x03},
+	{0x36ed, 0x24},
+	{0x36fa, 0x2b},
+	{0x36fb, 0x0b},
+	{0x36fc, 0x01},
+	{0x36fd, 0x34},
+	{0x3900, 0x11},
+	{0x3901, 0x05},
+	{0x3902, 0xc5},
+	{0x3904, 0x04},
+	{0x3908, 0x91},
+	{0x391e, 0x00},
+	{0x3e00, 0x00},
+	{0x3e01, 0x57},
+	{0x3e02, 0x00},
+	{0x3e03, 0x0b},
+	{0x3e08, 0x03},
+	{0x3e09, 0x30},
+	{0x3e0e, 0xd2},
+	{0x3e14, 0xb0},
+	{0x3e1e, 0x7c},
+	{0x3e26, 0x20},
+	{0x4418, 0x38},
+	{0x4503, 0x10},
+	{0x4800, 0x24},
+	{0x4837, 0x1a},
+	{0x5000, 0x0e},
+	{0x540c, 0x51},
+	{0x550f, 0x38},
+	{0x5780, 0x67},
+	{0x5784, 0x10},
+	{0x5785, 0x06},
+	{0x5787, 0x02},
+	{0x5788, 0x00},
+	{0x5789, 0x00},
+	{0x578a, 0x02},
+	{0x578b, 0x00},
+	{0x578c, 0x00},
+	{0x5790, 0x00},
+	{0x5791, 0x00},
+	{0x5792, 0x00},
+	{0x5793, 0x00},
+	{0x5794, 0x00},
+	{0x5795, 0x00},
+	{0x5799, 0x04},
+	{0x36e9, 0x54},
+	{0x36f9, 0x50},
+	{0x33fa, 0x02},
+	{0x3317, 0x14},
+	{REG_NULL, 0x00},
+};
+
+static const struct sc132gs_mode sc132gs_60fps_mode = {
+	.width = 1080,
+	.height = 1280,
+	.max_fps = 60,
+	.exp_def = 0x0570,
+	.hts_def = 0x02ee * 2,
+	.vts_def = 0x0578,
+	.link_freq_index = LINK_FREQ_300M_INDEX,
+	.pixel_rate = PIXEL_RATE_WITH_300M,
+	.reg_list = sc132gs_2lane_60fps_regs,
+	.lanes = 2,
+	.bus_fmt = MEDIA_BUS_FMT_SBGGR10_1X10,
+};
+
 static const struct sc132gs_mode supported_modes[] = {
 	{
 		.width = 1080,
 		.height = 1280,
-		.max_fps = {
-			.numerator = 10000,
-			.denominator = 300000,
-		},
+		.max_fps = 30,
 		.exp_def = 0x04ec,
-		.hts_def = 0x02ee*2,
+		.hts_def = 0x02ee * 2,
 		.vts_def = 0x0578,
 		.link_freq_index = LINK_FREQ_180M_INDEX,
 		.pixel_rate      = PIXEL_RATE_WITH_180M,
@@ -421,10 +557,7 @@ static const struct sc132gs_mode supported_modes[] = {
 	{
 		.width = 1080,
 		.height = 1280,
-		.max_fps = {
-			.numerator = 10000,
-			.denominator = 300000,
-		},
+		.max_fps = 30,
 		.exp_def = 0x0148,
 		.hts_def = 0x06a0,
 		.vts_def = 0x084a,
@@ -447,6 +580,7 @@ static const char * const sc132gs_test_pattern_menu[] = {
 static const s64 link_freq_menu_items[] = {
 	MIPI_FREQ_180M,
 	MIPI_FREQ_360M,
+	MIPI_FREQ_300M,
 };
 
 /* Write registers up to 4 at a time */
@@ -489,6 +623,9 @@ static int sc132gs_write_array(struct i2c_client *client,
 	for (i = 0; ret == 0 && regs[i].addr != REG_NULL; i++) {
 		ret = sc132gs_write_reg(client, regs[i].addr,
 					SC132GS_REG_VALUE_08BIT, regs[i].val);
+		/* Let the sensor finish its software reset before writing the PLL. */
+		if (!ret && regs[i].addr == 0x0103)
+			usleep_range(8000, 10000);
 	}
 
 	return ret;
@@ -537,7 +674,7 @@ static int sc132gs_get_reso_dist(const struct sc132gs_mode *mode,
 }
 
 static const struct sc132gs_mode *
-	sc132gs_find_best_fit(struct v4l2_subdev_format *fmt)
+	sc132gs_find_best_fit(struct sc132gs *sc132gs, struct v4l2_subdev_format *fmt)
 {
 	struct v4l2_mbus_framefmt *framefmt = &fmt->format;
 	int dist;
@@ -545,15 +682,15 @@ static const struct sc132gs_mode *
 	int cur_best_fit_dist = -1;
 	unsigned int i;
 
-	for (i = 0; i < ARRAY_SIZE(supported_modes); i++) {
-		dist = sc132gs_get_reso_dist(&supported_modes[i], framefmt);
+	for (i = 0; i < sc132gs->num_modes; i++) {
+		dist = sc132gs_get_reso_dist(&sc132gs->modes[i], framefmt);
 		if ((cur_best_fit_dist == -1 || dist < cur_best_fit_dist) &&
-		    (supported_modes[i].bus_fmt == framefmt->code)) {
+		    (sc132gs->modes[i].bus_fmt == framefmt->code)) {
 			cur_best_fit_dist = dist;
 			cur_best_fit = i;
 		}
 	}
-	return &supported_modes[cur_best_fit];
+	return &sc132gs->modes[cur_best_fit];
 }
 
 static int sc132gs_set_fmt(struct v4l2_subdev *sd,
@@ -566,7 +703,7 @@ static int sc132gs_set_fmt(struct v4l2_subdev *sd,
 
 	mutex_lock(&sc132gs->mutex);
 
-	mode = sc132gs_find_best_fit(fmt);
+	mode = sc132gs_find_best_fit(sc132gs, fmt);
 	fmt->format.code = mode->bus_fmt;
 	fmt->format.width = mode->width;
 	fmt->format.height = mode->height;
@@ -578,7 +715,13 @@ static int sc132gs_set_fmt(struct v4l2_subdev *sd,
 		mutex_unlock(&sc132gs->mutex);
 		return -ENOTTY;
 #endif
-	} else {
+	} else if (mode != sc132gs->cur_mode) {
+		/* Re-applying the same format must preserve the frame interval. */
+		if (sc132gs->streaming) {
+			mutex_unlock(&sc132gs->mutex);
+			return -EBUSY;
+		}
+
 		sc132gs->cur_mode = mode;
 		h_blank = mode->hts_def - mode->width;
 		__v4l2_ctrl_modify_range(sc132gs->hblank, h_blank,
@@ -589,8 +732,10 @@ static int sc132gs_set_fmt(struct v4l2_subdev *sd,
 					 1, vblank_def);
 		__v4l2_ctrl_s_ctrl_int64(sc132gs->pixel_rate, mode->pixel_rate);
 		__v4l2_ctrl_s_ctrl(sc132gs->link_freq, mode->link_freq_index);
-		sc132gs->cur_fps = mode->max_fps;
-		sc132gs->cur_vts = mode->vts_def;
+		__v4l2_ctrl_s_ctrl(sc132gs->vblank, vblank_def);
+		__v4l2_ctrl_modify_range(sc132gs->exposure, SC132GS_EXPOSURE_MIN,
+					 mode->vts_def - SC132GS_EXPOSURE_MARGIN,
+					 SC132GS_EXPOSURE_STEP, mode->exp_def);
 	}
 
 	mutex_unlock(&sc132gs->mutex);
@@ -603,9 +748,10 @@ static int sc132gs_get_fmt(struct v4l2_subdev *sd,
 			  struct v4l2_subdev_format *fmt)
 {
 	struct sc132gs *sc132gs = to_sc132gs(sd);
-	const struct sc132gs_mode *mode = sc132gs->cur_mode;
+	const struct sc132gs_mode *mode;
 
 	mutex_lock(&sc132gs->mutex);
+	mode = sc132gs->cur_mode;
 	if (fmt->which == V4L2_SUBDEV_FORMAT_TRY) {
 #ifdef CONFIG_VIDEO_V4L2_SUBDEV_API
 		fmt->format = *v4l2_subdev_get_try_format(sd, sd_state, fmt->pad);
@@ -630,9 +776,9 @@ static int sc132gs_enum_mbus_code(struct v4l2_subdev *sd,
 {
 	struct sc132gs *sc132gs = to_sc132gs(sd);
 
-	if (code->index != 0)
+	if (code->index >= sc132gs->num_modes)
 		return -EINVAL;
-	code->code = sc132gs->cur_mode->bus_fmt;
+	code->code = sc132gs->modes[code->index].bus_fmt;
 
 	return 0;
 }
@@ -641,18 +787,23 @@ static int sc132gs_enum_frame_sizes(struct v4l2_subdev *sd,
 				   struct v4l2_subdev_state *sd_state,
 				   struct v4l2_subdev_frame_size_enum *fse)
 {
-	if (fse->index >= ARRAY_SIZE(supported_modes))
-		return -EINVAL;
+	struct sc132gs *sc132gs = to_sc132gs(sd);
+	const struct sc132gs_mode *mode;
+	unsigned int i, index = 0;
 
-	if (fse->code != supported_modes[fse->index].bus_fmt)
-		return -EINVAL;
+	for (i = 0; i < sc132gs->num_modes; i++) {
+		mode = &sc132gs->modes[i];
+		if (mode->bus_fmt != fse->code || index++ != fse->index)
+			continue;
 
-	fse->min_width = supported_modes[fse->index].width;
-	fse->max_width = supported_modes[fse->index].width;
-	fse->max_height = supported_modes[fse->index].height;
-	fse->min_height = supported_modes[fse->index].height;
+		fse->min_width = mode->width;
+		fse->max_width = mode->width;
+		fse->min_height = mode->height;
+		fse->max_height = mode->height;
+		return 0;
+	}
 
-	return 0;
+	return -EINVAL;
 }
 
 static int sc132gs_enable_test_pattern(struct sc132gs *sc132gs, u32 pattern)
@@ -685,12 +836,23 @@ static void sc132gs_get_module_inf(struct sc132gs *sc132gs,
 static long sc132gs_ioctl(struct v4l2_subdev *sd, unsigned int cmd, void *arg)
 {
 	struct sc132gs *sc132gs = to_sc132gs(sd);
+	struct rkmodule_hdr_cfg *hdr = arg;
 	long ret = 0;
 	u32 stream = 0;
 
 	switch (cmd) {
 	case RKMODULE_GET_MODULE_INFO:
 		sc132gs_get_module_inf(sc132gs, (struct rkmodule_inf *)arg);
+		break;
+	case RKMODULE_GET_HDR_CFG:
+		memset(hdr, 0, sizeof(*hdr));
+		hdr->hdr_mode = NO_HDR;
+		hdr->esp.mode = HDR_NORMAL_VC;
+		break;
+	case RKMODULE_SET_HDR_CFG:
+		/* Every register table is linear. Preserve the current VTS. */
+		if (hdr->hdr_mode != NO_HDR)
+			return -EINVAL;
 		break;
 	case RKMODULE_SET_QUICK_STREAM:
 
@@ -717,6 +879,7 @@ static long sc132gs_compat_ioctl32(struct v4l2_subdev *sd,
 {
 	void __user *up = compat_ptr(arg);
 	struct rkmodule_inf *inf;
+	struct rkmodule_hdr_cfg hdr;
 	long ret = 0;
 	u32 stream = 0;
 
@@ -735,6 +898,16 @@ static long sc132gs_compat_ioctl32(struct v4l2_subdev *sd,
 				ret = -EFAULT;
 		}
 		kfree(inf);
+		break;
+	case RKMODULE_GET_HDR_CFG:
+		ret = sc132gs_ioctl(sd, cmd, &hdr);
+		if (!ret && copy_to_user(up, &hdr, sizeof(hdr)))
+			return -EFAULT;
+		break;
+	case RKMODULE_SET_HDR_CFG:
+		if (copy_from_user(&hdr, up, sizeof(hdr)))
+			return -EFAULT;
+		ret = sc132gs_ioctl(sd, cmd, &hdr);
 		break;
 	case RKMODULE_SET_QUICK_STREAM:
 		if (copy_from_user(&stream, up, sizeof(u32)))
@@ -870,9 +1043,7 @@ static int __sc132gs_start_stream(struct sc132gs *sc132gs)
 		return ret;
 
 	/* In case these controls are set before streaming */
-	mutex_unlock(&sc132gs->mutex);
-	ret = v4l2_ctrl_handler_setup(&sc132gs->ctrl_handler);
-	mutex_lock(&sc132gs->mutex);
+	ret = __v4l2_ctrl_handler_setup(&sc132gs->ctrl_handler);
 	if (ret)
 		return ret;
 
@@ -886,11 +1057,25 @@ static int __sc132gs_stop_stream(struct sc132gs *sc132gs)
 			SC132GS_REG_VALUE_08BIT, SC132GS_MODE_SW_STANDBY);
 }
 
+/* VBLANK is the single source of timing state, including while suspended. */
+static struct v4l2_fract sc132gs_frame_interval(struct sc132gs *sc132gs)
+{
+	const struct sc132gs_mode *mode = sc132gs->cur_mode;
+	u32 lines_per_sec = mode->max_fps * mode->vts_def;
+	u32 vts = mode->height + sc132gs->vblank->cur.val;
+	u32 divisor = gcd(vts, lines_per_sec);
+
+	return (struct v4l2_fract) {
+		.numerator = vts / divisor,
+		.denominator = lines_per_sec / divisor,
+	};
+}
+
 static int sc132gs_s_stream(struct v4l2_subdev *sd, int on)
 {
 	struct sc132gs *sc132gs = to_sc132gs(sd);
 	struct i2c_client *client = sc132gs->client;
-	unsigned int fps;
+	struct v4l2_fract interval;
 	int ret = 0;
 
 	mutex_lock(&sc132gs->mutex);
@@ -898,13 +1083,10 @@ static int sc132gs_s_stream(struct v4l2_subdev *sd, int on)
 	if (on == sc132gs->streaming)
 		goto unlock_and_return;
 
-	fps = DIV_ROUND_CLOSEST(sc132gs->cur_mode->max_fps.denominator,
-				sc132gs->cur_mode->max_fps.numerator);
-
-	dev_info(&sc132gs->client->dev, "%s: on: %d, %dx%d@%d\n", __func__, on,
-				sc132gs->cur_mode->width,
-				sc132gs->cur_mode->height,
-				fps);
+	interval = sc132gs_frame_interval(sc132gs);
+	dev_info(&client->dev, "%s: on: %d, %ux%u@%u/%u fps\n", __func__, on,
+		 sc132gs->cur_mode->width, sc132gs->cur_mode->height,
+		 interval.denominator, interval.numerator);
 
 	if (on) {
 		ret = pm_runtime_get_sync(&client->dev);
@@ -966,26 +1148,42 @@ static int sc132gs_g_frame_interval(struct v4l2_subdev *sd,
 				    struct v4l2_subdev_frame_interval *fi)
 {
 	struct sc132gs *sc132gs = to_sc132gs(sd);
-	const struct sc132gs_mode *mode = sc132gs->cur_mode;
 
-	if (sc132gs->streaming)
-		fi->interval = sc132gs->cur_fps;
-	else
-		fi->interval = mode->max_fps;
+	mutex_lock(&sc132gs->mutex);
+	fi->interval = sc132gs_frame_interval(sc132gs);
+	mutex_unlock(&sc132gs->mutex);
 
 	return 0;
 }
 
-/* Calculate the delay in us by clock rate and clock cycles */
-static inline u32 sc132gs_cal_delay(u32 cycles)
+static int sc132gs_s_frame_interval(struct v4l2_subdev *sd,
+				    struct v4l2_subdev_frame_interval *fi)
 {
-	return DIV_ROUND_UP(cycles, SC132GS_XVCLK_FREQ / 1000 / 1000);
+	struct sc132gs *sc132gs = to_sc132gs(sd);
+	const struct sc132gs_mode *mode;
+	u64 vts;
+	int ret;
+
+	if (fi->pad || !fi->interval.numerator || !fi->interval.denominator)
+		return -EINVAL;
+
+	mutex_lock(&sc132gs->mutex);
+	mode = sc132gs->cur_mode;
+	/* Keep the CSI-2 PLL running and round to the nearest whole line. */
+	vts = (u64)mode->vts_def * mode->max_fps * fi->interval.numerator;
+	vts = DIV_U64_ROUND_CLOSEST(vts, fi->interval.denominator);
+	vts = clamp_t(u64, vts, mode->vts_def, SC132GS_VTS_MAX);
+	ret = __v4l2_ctrl_s_ctrl(sc132gs->vblank, vts - mode->height);
+	if (!ret)
+		fi->interval = sc132gs_frame_interval(sc132gs);
+	mutex_unlock(&sc132gs->mutex);
+
+	return ret;
 }
 
 static int __sc132gs_power_on(struct sc132gs *sc132gs)
 {
 	int ret;
-	u32 delay_us;
 	struct device *dev = &sc132gs->client->dev;
 
 	if (!IS_ERR_OR_NULL(sc132gs->pins_default)) {
@@ -1006,26 +1204,26 @@ static int __sc132gs_power_on(struct sc132gs *sc132gs)
 		return ret;
 	}
 
-	ret = regulator_bulk_enable(SC132GS_NUM_SUPPLIES, sc132gs->supplies);
+	ret = regulator_bulk_enable(sc132gs->num_supplies, sc132gs->supplies);
 	if (ret < 0) {
 		dev_err(dev, "Failed to enable regulators\n");
 		goto disable_clk;
 	}
 
-	if (!IS_ERR(sc132gs->reset_gpio))
+	if (sc132gs->reset_gpio)
 		gpiod_set_value_cansleep(sc132gs->reset_gpio, 1);
 
-	usleep_range(1000, 2000);
+	/* SC132GS v2.2, Fig. 1-2: allow AVDD to settle before XSHUTDN. */
+	usleep_range(5000, 6000);
 
-	if (!IS_ERR(sc132gs->pwdn_gpio))
+	if (sc132gs->pwdn_gpio)
 		gpiod_set_value_cansleep(sc132gs->pwdn_gpio, 1);
 
-	if (!IS_ERR(sc132gs->reset_gpio))
+	if (sc132gs->reset_gpio)
 		gpiod_set_value_cansleep(sc132gs->reset_gpio, 0);
 
-	/* 8192 cycles prior to first SCCB transaction */
-	delay_us = sc132gs_cal_delay(8192);
-	usleep_range(delay_us, delay_us * 2);
+	/* T4 must exceed 2 ms before the first I2C transaction. */
+	usleep_range(3000, 4000);
 
 	return 0;
 
@@ -1039,10 +1237,10 @@ static void __sc132gs_power_off(struct sc132gs *sc132gs)
 {
 	int ret;
 
-	if (!IS_ERR(sc132gs->reset_gpio))
+	if (sc132gs->reset_gpio)
 		gpiod_set_value_cansleep(sc132gs->reset_gpio, 1);
 
-	if (!IS_ERR(sc132gs->pwdn_gpio))
+	if (sc132gs->pwdn_gpio)
 		gpiod_set_value_cansleep(sc132gs->pwdn_gpio, 0);
 	clk_disable_unprepare(sc132gs->xvclk);
 	if (!IS_ERR_OR_NULL(sc132gs->pins_sleep)) {
@@ -1051,7 +1249,7 @@ static void __sc132gs_power_off(struct sc132gs *sc132gs)
 		if (ret < 0)
 			dev_dbg(&sc132gs->client->dev, "could not set pins\n");
 	}
-	regulator_bulk_disable(SC132GS_NUM_SUPPLIES, sc132gs->supplies);
+	regulator_bulk_disable(sc132gs->num_supplies, sc132gs->supplies);
 }
 
 static int sc132gs_runtime_resume(struct device *dev)
@@ -1080,7 +1278,7 @@ static int sc132gs_open(struct v4l2_subdev *sd, struct v4l2_subdev_fh *fh)
 	struct sc132gs *sc132gs = to_sc132gs(sd);
 	struct v4l2_mbus_framefmt *try_fmt =
 				v4l2_subdev_get_try_format(sd, fh->state, 0);
-	const struct sc132gs_mode *def_mode = &supported_modes[0];
+	const struct sc132gs_mode *def_mode = &sc132gs->modes[0];
 
 	mutex_lock(&sc132gs->mutex);
 	/* Initialize try_fmt */
@@ -1100,14 +1298,40 @@ static int sc132gs_enum_frame_interval(struct v4l2_subdev *sd,
 				      struct v4l2_subdev_state *sd_state,
 				      struct v4l2_subdev_frame_interval_enum *fie)
 {
-	if (fie->index >= ARRAY_SIZE(supported_modes))
-		return -EINVAL;
+	static const u32 fps_300m[] = { 60, 30, 25, 15 };
+	struct sc132gs *sc132gs = to_sc132gs(sd);
+	unsigned int i, index = fie->index;
 
-	fie->code = supported_modes[fie->index].bus_fmt;
-	fie->width = supported_modes[fie->index].width;
-	fie->height = supported_modes[fie->index].height;
-	fie->interval = supported_modes[fie->index].max_fps;
-	return 0;
+	/* RKCIF also enumerates with a zeroed format to size its DMA buffers. */
+	for (i = 0; i < sc132gs->num_modes; i++) {
+		const struct sc132gs_mode *mode = &sc132gs->modes[i];
+
+		if ((fie->code && fie->code != mode->bus_fmt) ||
+		    (fie->width && fie->width != mode->width) ||
+		    (fie->height && fie->height != mode->height))
+			continue;
+
+		if (mode == &sc132gs_60fps_mode) {
+			if (index >= ARRAY_SIZE(fps_300m))
+				return -EINVAL;
+			fie->interval.denominator = fps_300m[index];
+		} else {
+			/* Preserve the native interval on legacy endpoints. */
+			if (index) {
+				index--;
+				continue;
+			}
+			fie->interval.denominator = mode->max_fps;
+		}
+
+		fie->code = mode->bus_fmt;
+		fie->width = mode->width;
+		fie->height = mode->height;
+		fie->interval.numerator = 1;
+		return 0;
+	}
+
+	return -EINVAL;
 }
 
 static int sc132gs_g_mbus_config(struct v4l2_subdev *sd, unsigned int pad_id,
@@ -1143,6 +1367,7 @@ static const struct v4l2_subdev_core_ops sc132gs_core_ops = {
 static const struct v4l2_subdev_video_ops sc132gs_video_ops = {
 	.s_stream = sc132gs_s_stream,
 	.g_frame_interval = sc132gs_g_frame_interval,
+	.s_frame_interval = sc132gs_s_frame_interval,
 };
 
 static const struct v4l2_subdev_pad_ops sc132gs_pad_ops = {
@@ -1160,12 +1385,32 @@ static const struct v4l2_subdev_ops sc132gs_subdev_ops = {
 	.pad	= &sc132gs_pad_ops,
 };
 
-static void sc132gs_modify_fps_info(struct sc132gs *sc132gs)
+static int sc132gs_set_vblank(struct sc132gs *sc132gs, u32 vblank)
 {
+	struct i2c_client *client = sc132gs->client;
 	const struct sc132gs_mode *mode = sc132gs->cur_mode;
+	u32 vts = mode->height + vblank;
+	u32 exposure_max = vts - SC132GS_EXPOSURE_MARGIN;
+	int ret;
 
-	sc132gs->cur_fps.denominator = mode->max_fps.denominator * mode->vts_def /
-				       sc132gs->cur_vts;
+	/* Shorten exposure before shortening the frame, even when streaming. */
+	if (sc132gs->exposure->cur.val > exposure_max) {
+		ret = __v4l2_ctrl_s_ctrl(sc132gs->exposure, exposure_max);
+		if (ret)
+			return ret;
+	}
+
+	if (pm_runtime_get_if_in_use(&client->dev)) {
+		ret = sc132gs_write_reg(client, SC132GS_REG_VTS,
+					SC132GS_REG_VALUE_16BIT, vts);
+		pm_runtime_put(&client->dev);
+		if (ret)
+			return ret;
+	}
+
+	return __v4l2_ctrl_modify_range(sc132gs->exposure, SC132GS_EXPOSURE_MIN,
+					exposure_max, SC132GS_EXPOSURE_STEP,
+					mode->exp_def);
 }
 
 static int sc132gs_set_ctrl(struct v4l2_ctrl *ctrl)
@@ -1173,20 +1418,10 @@ static int sc132gs_set_ctrl(struct v4l2_ctrl *ctrl)
 	struct sc132gs *sc132gs = container_of(ctrl->handler,
 					       struct sc132gs, ctrl_handler);
 	struct i2c_client *client = sc132gs->client;
-	s64 max;
 	int ret = 0;
 
-	/* Propagate change of current control to all related controls */
-	switch (ctrl->id) {
-	case V4L2_CID_VBLANK:
-		/* Update max exposure while meeting expected vblanking */
-		max = sc132gs->cur_mode->height + ctrl->val - 8;
-		__v4l2_ctrl_modify_range(sc132gs->exposure,
-					 sc132gs->exposure->minimum, max,
-					 sc132gs->exposure->step,
-					 sc132gs->exposure->default_value);
-		break;
-	}
+	if (ctrl->id == V4L2_CID_VBLANK)
+		return sc132gs_set_vblank(sc132gs, ctrl->val);
 
 	if (!pm_runtime_get_if_in_use(&client->dev))
 		return 0;
@@ -1202,15 +1437,6 @@ static int sc132gs_set_ctrl(struct v4l2_ctrl *ctrl)
 	case V4L2_CID_ANALOGUE_GAIN:
 		ret = sc132gs_set_ctrl_gain(sc132gs, ctrl->val);
 		dev_dbg(&client->dev, "set gain 0x%x \n",ctrl->val);
-		break;
-	case V4L2_CID_VBLANK:
-		ret = sc132gs_write_reg(sc132gs->client, SC132GS_REG_VTS,
-					SC132GS_REG_VALUE_16BIT,
-					ctrl->val + sc132gs->cur_mode->height);
-		if (!ret)
-			sc132gs->cur_vts = ctrl->val + sc132gs->cur_mode->height;
-		if (sc132gs->cur_vts != sc132gs->cur_mode->vts_def)
-			sc132gs_modify_fps_info(sc132gs);
 		break;
 	case V4L2_CID_TEST_PATTERN:
 		ret = sc132gs_enable_test_pattern(sc132gs, ctrl->val);
@@ -1263,15 +1489,16 @@ static int sc132gs_initialize_controls(struct sc132gs *sc132gs)
 	handler->lock = &sc132gs->mutex;
 
 	sc132gs->link_freq = v4l2_ctrl_new_int_menu(handler, NULL, V4L2_CID_LINK_FREQ,
-						    ARRAY_SIZE(link_freq_menu_items) - 1, 0,
+						    ARRAY_SIZE(link_freq_menu_items) - 1,
+						    mode->link_freq_index,
 						    link_freq_menu_items);
+	if (sc132gs->link_freq)
+		sc132gs->link_freq->flags |= V4L2_CTRL_FLAG_READ_ONLY;
 
 	sc132gs->pixel_rate = v4l2_ctrl_new_std(handler, NULL,
 						V4L2_CID_PIXEL_RATE,
-						0, PIXEL_RATE_WITH_360M,
+						0, PIXEL_RATE_WITH_300M,
 						1, mode->pixel_rate);
-
-	__v4l2_ctrl_s_ctrl(sc132gs->link_freq, mode->pixel_rate);
 
 	h_blank = mode->hts_def - mode->width;
 	sc132gs->hblank = v4l2_ctrl_new_std(handler, NULL, V4L2_CID_HBLANK,
@@ -1285,7 +1512,7 @@ static int sc132gs_initialize_controls(struct sc132gs *sc132gs)
 				SC132GS_VTS_MAX - mode->height,
 				1, vblank_def);
 
-	exposure_max = mode->vts_def - 8;
+	exposure_max = mode->vts_def - SC132GS_EXPOSURE_MARGIN;
 	sc132gs->exposure = v4l2_ctrl_new_std(handler, &sc132gs_ctrl_ops,
 				V4L2_CID_EXPOSURE, SC132GS_EXPOSURE_MIN,
 				exposure_max, SC132GS_EXPOSURE_STEP,
@@ -1312,8 +1539,6 @@ static int sc132gs_initialize_controls(struct sc132gs *sc132gs)
 			"Failed to init controls(%d)\n", ret);
 		goto err_free_handler;
 	}
-	sc132gs->cur_fps = mode->max_fps;
-	sc132gs->cur_vts = mode->vts_def;
 	sc132gs->subdev.ctrl_handler = handler;
 
 	return 0;
@@ -1333,8 +1558,11 @@ static int sc132gs_check_sensor_id(struct sc132gs *sc132gs,
 
 	ret = sc132gs_read_reg(client, SC132GS_REG_CHIP_ID,
 			      SC132GS_REG_VALUE_16BIT, &id);
+	if (ret)
+		return dev_err_probe(dev, ret, "Failed to read chip ID at 0x%02x\n",
+				     client->addr);
 	if (id != CHIP_ID) {
-		dev_err(dev, "Unexpected sensor id(%04x), ret(%d)\n", id, ret);
+		dev_err(dev, "Unexpected sensor id(%04x)\n", id);
 		return -ENODEV;
 	}
 
@@ -1345,14 +1573,59 @@ static int sc132gs_check_sensor_id(struct sc132gs *sc132gs,
 
 static int sc132gs_configure_regulators(struct sc132gs *sc132gs)
 {
+	struct device *dev = &sc132gs->client->dev;
 	unsigned int i;
 
-	for (i = 0; i < SC132GS_NUM_SUPPLIES; i++)
-		sc132gs->supplies[i].supply = sc132gs_supply_names[i];
+	/* Modules with onboard regulators expose only their VCC input. */
+	if (of_find_property(dev->of_node, "vcc-supply", NULL)) {
+		sc132gs->num_supplies = 1;
+		sc132gs->supplies[0].supply = "vcc";
+	} else {
+		sc132gs->num_supplies = SC132GS_NUM_SUPPLIES;
+		for (i = 0; i < sc132gs->num_supplies; i++)
+			sc132gs->supplies[i].supply = sc132gs_supply_names[i];
+	}
 
-	return devm_regulator_bulk_get(&sc132gs->client->dev,
-				       SC132GS_NUM_SUPPLIES,
-				       sc132gs->supplies);
+	return devm_regulator_bulk_get(dev, sc132gs->num_supplies, sc132gs->supplies);
+}
+
+static int sc132gs_init_modes(struct sc132gs *sc132gs)
+{
+	struct device *dev = &sc132gs->client->dev;
+	struct device_node *ep;
+	unsigned int i;
+	u64 link_freq = 0;
+	int lanes = 0;
+
+	ep = of_graph_get_next_endpoint(dev->of_node, NULL);
+	if (ep) {
+		lanes = of_property_count_u32_elems(ep, "data-lanes");
+		if (of_property_count_u64_elems(ep, "link-frequencies") == 1)
+			of_property_read_u64(ep, "link-frequencies", &link_freq);
+		of_node_put(ep);
+	}
+
+	/* Only opt in to the faster PLL on a fixed 300 MHz two-lane link. */
+	sc132gs->modes = supported_modes;
+	sc132gs->num_modes = ARRAY_SIZE(supported_modes);
+	if (lanes == 2 && link_freq == MIPI_FREQ_300M) {
+		sc132gs->modes = &sc132gs_60fps_mode;
+		sc132gs->num_modes = 1;
+	} else if (lanes > 0) {
+		for (i = 0; i < ARRAY_SIZE(supported_modes); i++)
+			if (supported_modes[i].lanes == lanes)
+				break;
+		if (i == ARRAY_SIZE(supported_modes))
+			return dev_err_probe(dev, -EINVAL, "Unsupported lane count %d\n", lanes);
+
+		sc132gs->modes = &supported_modes[i];
+		if (link_freq && link_freq != link_freq_menu_items[sc132gs->modes->link_freq_index])
+			return dev_err_probe(dev, -EINVAL, "Unsupported fixed link frequency\n");
+		sc132gs->num_modes = 1;
+	}
+
+	sc132gs->cur_mode = &sc132gs->modes[0];
+	return 0;
 }
 
 static int sc132gs_probe(struct i2c_client *client,
@@ -1387,40 +1660,49 @@ static int sc132gs_probe(struct i2c_client *client,
 		return -EINVAL;
 	}
 	sc132gs->client = client;
-	sc132gs->cur_mode = &supported_modes[0];
+	ret = sc132gs_init_modes(sc132gs);
+	if (ret)
+		return ret;
 
 	sc132gs->xvclk = devm_clk_get(dev, "xvclk");
-	if (IS_ERR(sc132gs->xvclk)) {
-		dev_err(dev, "Failed to get xvclk\n");
-		return -EINVAL;
-	}
+	if (IS_ERR(sc132gs->xvclk))
+		return dev_err_probe(dev, PTR_ERR(sc132gs->xvclk), "Failed to get xvclk\n");
 
-	sc132gs->reset_gpio = devm_gpiod_get(dev, "reset", GPIOD_OUT_LOW);
+	sc132gs->reset_gpio = devm_gpiod_get_optional(dev, "reset", GPIOD_OUT_HIGH);
 	if (IS_ERR(sc132gs->reset_gpio))
-		dev_warn(dev, "Failed to get reset-gpios\n");
+		return dev_err_probe(dev, PTR_ERR(sc132gs->reset_gpio),
+				     "Failed to get reset GPIO\n");
 
-	sc132gs->pwdn_gpio = devm_gpiod_get(dev, "pwdn", GPIOD_OUT_LOW);
+	sc132gs->pwdn_gpio = devm_gpiod_get_optional(dev, "pwdn", GPIOD_OUT_LOW);
 	if (IS_ERR(sc132gs->pwdn_gpio))
-		dev_warn(dev, "Failed to get pwdn-gpios\n");
+		return dev_err_probe(dev, PTR_ERR(sc132gs->pwdn_gpio),
+				     "Failed to get pwdn GPIO\n");
+
 	ret = sc132gs_configure_regulators(sc132gs);
 	if (ret) {
 		dev_err(dev, "Failed to get power regulators\n");
 		return ret;
 	}
 
-	sc132gs->pinctrl = devm_pinctrl_get(dev);
-	if (!IS_ERR(sc132gs->pinctrl)) {
+	/* A module with its own oscillator may not need any clock pins. */
+	if (of_find_property(node, "pinctrl-names", NULL)) {
+		sc132gs->pinctrl = devm_pinctrl_get(dev);
+		if (IS_ERR(sc132gs->pinctrl))
+			return dev_err_probe(dev, PTR_ERR(sc132gs->pinctrl),
+					     "Failed to get pinctrl\n");
+
+
 		sc132gs->pins_default =
 			pinctrl_lookup_state(sc132gs->pinctrl,
 					     OF_CAMERA_PINCTRL_STATE_DEFAULT);
 		if (IS_ERR(sc132gs->pins_default))
-			dev_err(dev, "could not get default pinstate\n");
+			dev_dbg(dev, "could not get default pinstate\n");
 
 		sc132gs->pins_sleep =
 			pinctrl_lookup_state(sc132gs->pinctrl,
 					     OF_CAMERA_PINCTRL_STATE_SLEEP);
 		if (IS_ERR(sc132gs->pins_sleep))
-			dev_err(dev, "could not get sleep pinstate\n");
+			dev_dbg(dev, "could not get sleep pinstate\n");
 	}
 	mutex_init(&sc132gs->mutex);
 

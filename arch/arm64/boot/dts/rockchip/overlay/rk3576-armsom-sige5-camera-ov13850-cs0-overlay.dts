@@ -11,7 +11,7 @@
         title = "ArmSoM Camera Module 1 (OV13850, J12 CAM0)";
         category = "camera";
         compatible = "rockchip,rk3576-armsom-sige5";
-        exclusive = "GPIO2_D6";
+	exclusive = "SIGE5_CAM0", "GPIO2_D6";
         description = "J12 uses four CSI-2 lanes and I2C5-M3 at 0x10. The 24 MHz camera clock on pin 20 shares GPIO2_D6 with PWM2_CH6_M2 on the 40-pin header.";
     };
 
@@ -21,6 +21,15 @@
             status = "okay";
             pinctrl-names = "default";
             pinctrl-0 = <&i2c5m3_xfer>;
+            #address-cells = <1>;
+            #size-cells = <0>;
+
+            /* Last overlay wins if a manually edited uEnv enables both cameras. */
+            sc132gs@30 {
+                reg = <0x30>;
+                status = "disabled";
+            };
+
             ov13850: ov13850@10 {
                 status = "okay";
                 compatible = "ovti,ov13850";

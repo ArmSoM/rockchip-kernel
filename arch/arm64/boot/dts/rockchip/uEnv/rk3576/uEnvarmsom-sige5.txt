@@ -35,9 +35,12 @@ enable_uboot_overlays=1
 #dtoverlay=/dtb/overlay/rk3576-armsom-dp-disabled-overlay.dtbo
 
 # menu-group: Cameras
+# Select OV13850 or SC132GS per connector. Comment both to disable it.
 # CAM0 (J12)
 #dtoverlay=/dtb/overlay/rk3576-armsom-sige5-camera-ov13850-cs0-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3576-armsom-sige5-camera-sc132gs-cs0-overlay.dtbo
 # CAM1 (J25)
 #dtoverlay=/dtb/overlay/rk3576-armsom-sige5-camera-ov13850-cs1-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3576-armsom-sige5-camera-sc132gs-cs1-overlay.dtbo
 
 #overlay_end

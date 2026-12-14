@@ -30,10 +30,12 @@ enable_uboot_overlays=1
 #dtoverlay=/dtb/overlay/rk3576-armsom-cm5-io-dp-disabled-overlay.dtbo
 
 # menu-group: Cameras (CN2)
-# Select one IMX219 on J25. The OV13850 uses J12.
+# J25 (CS0) - select at most one IMX219.
 #dtoverlay=/dtb/overlay/rk3576-armsom-cm5-io-raspberry-cam-v2-imx219-cs0-overlay.dtbo
-#dtoverlay=/dtb/overlay/rk3576-armsom-cm5-io-armsom-cam-m1-ov13850-cs1-overlay.dtbo
 #dtoverlay=/dtb/overlay/rk3576-armsom-cm5-io-armsom-cam-m2-imx219-cs0-overlay.dtbo
+# J12 (CS1) - select either OV13850 or SC132GS. J25 can be used alongside it.
+#dtoverlay=/dtb/overlay/rk3576-armsom-cm5-io-armsom-cam-m1-ov13850-cs1-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3576-armsom-cm5-io-armsom-dc132-sc132gs-cs1-overlay.dtbo
 
 # menu-group: Module connector (CN1)
 # Disconnect the accessory using the selected pins.
