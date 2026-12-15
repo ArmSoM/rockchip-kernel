@@ -7,6 +7,14 @@
 #include <dt-bindings/pinctrl/rockchip.h>
 
 / {
+	metadata {
+		title = "ArmSoM Camera Module 1 (OV13850, J12 CAM0)";
+		category = "camera";
+		compatible = "rockchip,rk3588-armsom-w3";
+		exclusive = "camera-j12", "i2c3", "GPIO1_D6", "GPIO1_B0", "GPIO4_A0";
+		description = "J12 CAM0, I2C3-M0 at 0x10. Conflicts with I2C3-M1.";
+	};
+
 	fragment@0 {
 		target = <&i2c3>;
 
@@ -14,6 +22,11 @@
 			status = "okay";
 			#address-cells = <1>;
 			#size-cells = <0>;
+
+			sc132gs@30 {
+				reg = <0x30>;
+				status = "disabled";
+			};
 
 			ov13850: ov13850@10{
                 status = "okay";

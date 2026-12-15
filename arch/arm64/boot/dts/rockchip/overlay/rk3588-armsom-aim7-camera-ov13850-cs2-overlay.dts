@@ -27,6 +27,11 @@
 			pinctrl-0 = <&i2c3m0_xfer>;
 			#address-cells = <1>;
 			#size-cells = <0>;
+			sc132gs@30 {
+				reg = <0x30>;
+				status = "disabled";
+			};
+
 			ov13850_2: ov13850_2@10 {
 				status = "okay";
 				compatible = "ovti,ov13850";

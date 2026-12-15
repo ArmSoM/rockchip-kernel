@@ -24,6 +24,11 @@
 			#size-cells = <0>;
 			pinctrl-names = "default";
 			pinctrl-0 = <&i2c4m1_xfer>;
+			sc132gs@30 {
+				reg = <0x30>;
+				status = "disabled";
+			};
+
 			
 			ov13850_1: ov13850_1@10 {
                 status = "okay";

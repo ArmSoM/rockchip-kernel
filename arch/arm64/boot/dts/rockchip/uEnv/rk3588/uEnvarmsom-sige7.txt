@@ -42,10 +42,13 @@ enable_uboot_overlays=1
 #dtoverlay=/dtb/overlay/rk3588-armsom-sige7-display-1200x1900-10.1hd-overlay.dtbo
 
 # menu-group: Cameras
+# Select OV13850 or SC132GS per connector. Comment both to disable it.
 # CAM0 (J12)
 #dtoverlay=/dtb/overlay/rk3588-armsom-sige7-camera-ov13850-csi0-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588-armsom-sige7-camera-sc132gs-csi0-overlay.dtbo
 # CAM1 (J25)
 #dtoverlay=/dtb/overlay/rk3588-armsom-sige7-camera-ov13850-csi1-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588-armsom-sige7-camera-sc132gs-csi1-overlay.dtbo
 
 # menu-group: PCIe
 #dtoverlay=/dtb/overlay/rk3588-pcie3x4-memryx.dtbo

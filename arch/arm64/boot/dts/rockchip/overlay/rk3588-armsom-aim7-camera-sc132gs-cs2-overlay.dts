@@ -1,0 +1,56 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/dts-v1/;
+/plugin/;
+
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/pinctrl/rockchip.h>
+
+/ {
+	metadata {
+		title = "ArmSoM DC132 (SC132GS, J12 CAM2)";
+		category = "camera";
+		compatible = "rockchip,rk3588-armsom-aim7-io";
+		exclusive = "camera-j12", "i2c3", "GPIO1_C0", "GPIO1_C1", "GPIO1_D6", "GPIO4_A3";
+		description = "J12 CAM2, I2C3-M0 at 0x30, two lanes. RESET shares J41 pin 11. STROBE shares M.2 Key E ALERT#.";
+	};
+};
+
+&i2c3 {
+	status = "okay";
+	#address-cells = <1>;
+	#size-cells = <0>;
+	pinctrl-names = "default";
+	pinctrl-0 = <&i2c3m0_xfer>;
+
+	/* Keep only one sensor active even if uEnv was edited by hand. */
+	ov13850_2@10 {
+		reg = <0x10>;
+		status = "disabled";
+	};
+
+	sc132gs@30 {
+		status = "okay";
+		compatible = "smartsens,sc132gs";
+		label = "J12 CAM2";
+		reg = <0x30>;
+		clocks = <&dc132_rx4_clk>;
+		clock-names = "xvclk";
+		vcc-supply = <&vcc3v3_m2>;
+		/* Pin 23 is STROBE on DC132. Never drive it as PWDN. */
+		reset-gpios = <&gpio1 RK_PD6 GPIO_ACTIVE_LOW>;
+		rockchip,camera-module-index = <3>;
+		rockchip,camera-module-facing = "back";
+		rockchip,camera-module-name = "DC132-25MM-22P";
+		rockchip,camera-module-lens-name = "3464V1";
+
+		port {
+			dc132_rx4_out: endpoint {
+				remote-endpoint = <&dc132_rx4_phy_in>;
+				data-lanes = <1 2>;
+				link-frequencies = /bits/ 64 <300000000>;
+			};
+		};
+	};
+};
+
+#include "rk3588-armsom-dc132-rx4.dtsi"

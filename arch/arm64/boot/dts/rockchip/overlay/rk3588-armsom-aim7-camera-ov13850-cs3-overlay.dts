@@ -27,6 +27,11 @@
 			status = "okay";
 			pinctrl-names = "default";
 			pinctrl-0 = <&i2c6m1_xfer>;
+			sc132gs@30 {
+				reg = <0x30>;
+				status = "disabled";
+			};
+
 			ov13850_1: ov13850_1@10 {
 				status = "okay";
 				compatible = "ovti,ov13850";

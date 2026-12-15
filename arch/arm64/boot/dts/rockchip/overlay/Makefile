@@ -153,7 +153,9 @@ dtbo-$(CONFIG_CPU_RK3588) += \
 	rk3588-armsom-aim7-raspberry-pi-camera-module-v2-imx219-j49-overlay.dtbo \
 	rk3588-armsom-aim7-armsom-camera-module2-imx219-j49-overlay.dtbo \
 	rk3588-armsom-aim7-camera-ov13850-cs2-overlay.dtbo \
+	rk3588-armsom-aim7-camera-sc132gs-cs2-overlay.dtbo \
 	rk3588-armsom-aim7-camera-ov13850-cs3-overlay.dtbo \
+	rk3588-armsom-aim7-camera-sc132gs-cs3-overlay.dtbo \
 	rk3588-armsom-aim7-board-eeprom-overlay.dtbo \
 	rk3588-armsom-aim7-usb-peripheral-overlay.dtbo \
 	rk3588-armsom-aim7-uart7-m1-rtscts-overlay.dtbo \
@@ -190,7 +192,9 @@ dtbo-$(CONFIG_CPU_RK3588) += \
 	rk3588-armsom-sige7-j4-i2s2-m1-overlay.dtbo \
 	rk3588-armsom-sige7-camera-imx415-4k-overlay.dtbo \
 	rk3588-armsom-sige7-camera-ov13850-csi0-overlay.dtbo \
+	rk3588-armsom-sige7-camera-sc132gs-csi0-overlay.dtbo \
 	rk3588-armsom-sige7-camera-ov13850-csi1-overlay.dtbo \
+	rk3588-armsom-sige7-camera-sc132gs-csi1-overlay.dtbo \
 	rk3588-armsom-sige7-display-1200x1900-10.1hd-overlay.dtbo \
 	rk3588-pcie3x4-memryx.dtbo  \
 	rk3588-armsom-uart2-m0.dtbo \
@@ -201,6 +205,7 @@ dtbo-$(CONFIG_CPU_RK3588) += \
 	rk3588-armsom-uart7-m2.dtbo \
 	rk3588-armsom-w3-display-1200x1900-10.1hd-overlay.dtbo \
 	rk3588-armsom-w3-camera-ov13850-csi0-overlay.dtbo \
+	rk3588-armsom-w3-camera-sc132gs-csi0-overlay.dtbo \
 	rk3588s-armsom-sige7s-camera-imx219-overlay.dtbo \
 	rk3588s-armsom-sige7s-display-800x480-7hd-overlay.dtbo \
 	rk3588s-armsom-cm7s-io-can1-m1-overlay.dtbo \

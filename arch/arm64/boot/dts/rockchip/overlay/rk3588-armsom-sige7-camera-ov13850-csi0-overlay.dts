@@ -23,6 +23,11 @@
 			#address-cells = <1>;
 			#size-cells = <0>;
 
+			sc132gs@30 {
+				reg = <0x30>;
+				status = "disabled";
+			};
+
 			ov13850: ov13850@10{
                 status = "okay";
                 compatible = "ovti,ov13850";

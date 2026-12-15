@@ -39,7 +39,9 @@ enable_uboot_overlays=1
 # Display
 #dtoverlay=/dtb/overlay/rk3588-armsom-w3-display-1200x1900-10.1hd-overlay.dtbo
 
-# CAM0
+# menu-group: Cameras
+# J12 CAM0: select at most one. SC132GS requires a sensor-side RESET pull-up.
 #dtoverlay=/dtb/overlay/rk3588-armsom-w3-camera-ov13850-csi0-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588-armsom-w3-camera-sc132gs-csi0-overlay.dtbo
 
 #overlay_end

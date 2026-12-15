@@ -56,8 +56,11 @@ enable_uboot_overlays=1
 #dtoverlay=/dtb/overlay/rk3588-armsom-aim7-armsom-camera-module2-imx219-j49-overlay.dtbo
 
 # menu-group: Cameras (J12 and J24, 31-pin)
+# Select OV13850 or SC132GS per connector. Comment both to disable it.
 #dtoverlay=/dtb/overlay/rk3588-armsom-aim7-camera-ov13850-cs2-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588-armsom-aim7-camera-sc132gs-cs2-overlay.dtbo
 #dtoverlay=/dtb/overlay/rk3588-armsom-aim7-camera-ov13850-cs3-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588-armsom-aim7-camera-sc132gs-cs3-overlay.dtbo
 
 # menu-group: Carrier peripherals
 # The J15 fan and J50 serial console are already configured in the base tree.

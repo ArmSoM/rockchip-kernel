@@ -1,0 +1,128 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/* csi2_dphy0 -> mipi2_csi2 -> CIF -> rkisp0_vir2 */
+
+/* DC132_CAMFPC v1.0 leaves the host MCLK pins (20/22) disconnected. */
+&{/} {
+	dc132_rx2_clk: clock-dc132-rx2 {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <24000000>;
+	};
+};
+
+&csi2_dphy0_hw {
+	status = "okay";
+};
+
+&csi2_dphy0 {
+	status = "okay";
+
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		port@0 {
+			reg = <0>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			dc132_rx2_phy_in: endpoint@1 {
+				reg = <1>;
+				remote-endpoint = <&dc132_rx2_out>;
+				data-lanes = <1 2>;
+			};
+		};
+
+		port@1 {
+			reg = <1>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			dc132_rx2_phy_out: endpoint@0 {
+				reg = <0>;
+				remote-endpoint = <&dc132_rx2_csi_in>;
+			};
+		};
+	};
+};
+
+&mipi2_csi2 {
+	status = "okay";
+
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		port@0 {
+			reg = <0>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			dc132_rx2_csi_in: endpoint@1 {
+				reg = <1>;
+				remote-endpoint = <&dc132_rx2_phy_out>;
+			};
+		};
+
+		port@1 {
+			reg = <1>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			dc132_rx2_csi_out: endpoint@0 {
+				reg = <0>;
+				remote-endpoint = <&dc132_rx2_cif_in>;
+			};
+		};
+	};
+};
+
+&rkcif {
+	status = "okay";
+};
+
+&rkcif_mipi_lvds2 {
+	status = "okay";
+
+	port {
+		dc132_rx2_cif_in: endpoint {
+			remote-endpoint = <&dc132_rx2_csi_out>;
+		};
+	};
+};
+
+&rkcif_mipi_lvds2_sditf {
+	status = "okay";
+
+	port {
+		dc132_rx2_sditf_out: endpoint {
+			remote-endpoint = <&dc132_rx2_isp_in>;
+		};
+	};
+};
+
+&rkcif_mmu {
+	status = "okay";
+};
+
+&rkisp0 {
+	status = "okay";
+};
+
+&isp0_mmu {
+	status = "okay";
+};
+
+&rkisp0_vir2 {
+	status = "okay";
+
+	port {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		dc132_rx2_isp_in: endpoint@0 {
+			reg = <0>;
+			remote-endpoint = <&dc132_rx2_sditf_out>;
+		};
+	};
+};
