@@ -70,7 +70,7 @@
 			dc132_rx2_out: endpoint {
 				remote-endpoint = <&dc132_rx2_phy_in>;
 				data-lanes = <1 2>;
-				link-frequencies = /bits/ 64 <300000000>;
+				link-frequencies = /bits/ 64 <300000000 600000000>;
 			};
 		};
 	};
