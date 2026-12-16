@@ -16,6 +16,7 @@
  * V0.0X01.0X0B set frame intervals through vertical blanking and report NO_HDR
  * V0.0X01.0X0C add opt-in RK3588 DC132 two-lane 120 fps timing
  * V0.0X01.0X0D enumerate 120 fps on dual-frequency DC132 endpoints
+ * V0.0X01.0X0E support dual-frequency DC132 endpoints on RK3576
  */
 
 #include <linux/clk.h>
@@ -40,7 +41,7 @@
 #include <media/v4l2-subdev.h>
 #include <linux/pinctrl/consumer.h>
 
-#define DRIVER_VERSION			KERNEL_VERSION(0, 0x01, 0x0d)
+#define DRIVER_VERSION			KERNEL_VERSION(0, 0x01, 0x0e)
 #ifndef V4L2_CID_DIGITAL_GAIN
 #define V4L2_CID_DIGITAL_GAIN		V4L2_CID_GAIN
 #endif
@@ -535,7 +536,7 @@ static const struct regval sc132gs_2lane_60fps_regs[] = {
 };
 
 /*
- * 24 MHz, two-lane RAW10 linear profile for the RK3588 DC132.
+ * 24 MHz, two-lane RAW10 linear profile for the ArmSoM DC132.
  * Adapted from canmv-k230/mpp c3ad55181e19 (sensor_reg_table.c),
  * with explicit reset, output size and exposure MSB from the K230 Dart
  * SC132GS driver (hyperle/k230_rtos_sdk 016b86f38540). Keep the original
@@ -1962,7 +1963,7 @@ static int sc132gs_init_modes(struct sc132gs *sc132gs)
 	unsigned int i;
 	u64 freq[2] = {};
 	int count = 0, lanes = 0;
-	bool dc132;
+	bool dc132, rk3588;
 
 	ep = of_graph_get_next_endpoint(dev->of_node, NULL);
 	if (ep) {
@@ -1978,11 +1979,13 @@ static int sc132gs_init_modes(struct sc132gs *sc132gs)
 		of_node_put(ep);
 	}
 
-	dc132 = lanes == 2 && of_machine_is_compatible("rockchip,rk3588") &&
+	rk3588 = of_machine_is_compatible("rockchip,rk3588");
+	dc132 = lanes == 2 &&
 		!strcmp(sc132gs->module_name, "DC132-25MM-22P") &&
 		!strcmp(sc132gs->len_name, "3464V1");
 	if (count == 2) {
-		if (!dc132 || min(freq[0], freq[1]) != MIPI_FREQ_300M ||
+		if (!dc132 || (!rk3588 && !of_machine_is_compatible("rockchip,rk3576")) ||
+		    min(freq[0], freq[1]) != MIPI_FREQ_300M ||
 		    max(freq[0], freq[1]) != MIPI_FREQ_600M)
 			return dev_err_probe(dev, -EINVAL, "Unsupported link frequency pair\n");
 		sc132gs->dual_link = true;
@@ -1994,8 +1997,8 @@ static int sc132gs_init_modes(struct sc132gs *sc132gs)
 	if (lanes == 2 && (freq[0] == MIPI_FREQ_300M || sc132gs->dual_link)) {
 		sc132gs->modes = &sc132gs_60fps_mode;
 		sc132gs->num_modes = 1;
-		/* The original single-frequency overlay supports manual selection. */
-		sc132gs->has_fast_link = dc132;
+		/* Only legacy RK3588 overlays allow a fast link without declaring it. */
+		sc132gs->has_fast_link = sc132gs->dual_link || (dc132 && rk3588);
 	} else if (lanes > 0) {
 		for (i = 0; i < ARRAY_SIZE(supported_modes); i++)
 			if (supported_modes[i].lanes == lanes)
