@@ -40,8 +40,11 @@ enable_uboot_overlays=1
 # Display
 dtoverlay=/dtb/overlay/rk3588s-armsom-sige7s-display-800x480-7hd-overlay.dtbo
 
-# CAM
+# menu-group: Cameras
+# Choose one IMX219 per socket: Raspberry Pi Camera V2 (0x10) or ArmSoM Camera Module 2 (0x1a).
+# J10 shares I2C8 with I2C8-M4. Disable I2C8-M4 when using J10.
 dtoverlay=/dtb/overlay/rk3588s-armsom-sige7s-camera-imx219-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3588s-armsom-sige7s-armsom-camera-module2-imx219-j10-overlay.dtbo
 
 #overlay_end
 

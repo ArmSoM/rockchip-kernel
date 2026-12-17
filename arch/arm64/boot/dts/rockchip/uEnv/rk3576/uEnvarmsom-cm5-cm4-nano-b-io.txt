@@ -25,7 +25,10 @@ enable_uboot_overlays=1
 #dtoverlay=/dtb/overlay/rk3576-armsom-uart3-m0-overlay.dtbo
 #dtoverlay=/dtb/overlay/rk3576-armsom-uart4-m0-overlay.dtbo
 
+# menu-group: Cameras
+# Choose one IMX219 per socket: Raspberry Pi Camera V2 (0x10) or ArmSoM Camera Module 2 (0x1a).
 # CAM0
 #dtoverlay=/dtb/overlay/rk3576-armsom-cm5-cm4-nano-b-io-camera-imx219-cs0-overlay.dtbo
+#dtoverlay=/dtb/overlay/rk3576-armsom-cm5-cm4-nano-b-io-armsom-cam-m2-imx219-cs0-overlay.dtbo
 
 #overlay_end

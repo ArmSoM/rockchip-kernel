@@ -102,10 +102,13 @@ dtbo-$(CONFIG_CPU_RK3576) += \
 	rk3576-armsom-cm5-io-armsom-cam-m2-imx219-cs0-overlay.dtbo \
 	rk3576-armsom-cm5-io-display-1200x1900-10.1hd-overlay.dtbo \
 	rk3576-armsom-cm5-cm4-nano-b-io-camera-imx219-cs0-overlay.dtbo \
+	rk3576-armsom-cm5-cm4-nano-b-io-armsom-cam-m2-imx219-cs0-overlay.dtbo \
 	rk3576-armsom-hdmi-disabled-overlay.dtbo \
 	rk3576-armsom-dp-disabled-overlay.dtbo \
 	rk3576-armsom-aim5-camera-imx219-cs0-overlay.dtbo \
+	rk3576-armsom-aim5-armsom-camera-module2-imx219-j13-overlay.dtbo \
 	rk3576-armsom-aim5-camera-imx219-cs1-overlay.dtbo \
+	rk3576-armsom-aim5-armsom-camera-module2-imx219-j49-overlay.dtbo \
 	rk3576-armsom-aim5-camera-ov13850-cs2-overlay.dtbo \
 	rk3576-armsom-aim5-camera-sc132gs-cs2-overlay.dtbo \
 	rk3576-armsom-aim5-camera-ov13850-cs3-overlay.dtbo \
@@ -207,6 +210,7 @@ dtbo-$(CONFIG_CPU_RK3588) += \
 	rk3588-armsom-w3-camera-ov13850-csi0-overlay.dtbo \
 	rk3588-armsom-w3-camera-sc132gs-csi0-overlay.dtbo \
 	rk3588s-armsom-sige7s-camera-imx219-overlay.dtbo \
+	rk3588s-armsom-sige7s-armsom-camera-module2-imx219-j10-overlay.dtbo \
 	rk3588s-armsom-sige7s-display-800x480-7hd-overlay.dtbo \
 	rk3588s-armsom-cm7s-io-can1-m1-overlay.dtbo \
 	rk3588s-armsom-cm7s-io-i2c1-m4-overlay.dtbo \

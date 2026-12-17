@@ -1,0 +1,23 @@
+/dts-v1/;
+/plugin/;
+
+/ {
+	metadata {
+		title = "J49 ArmSoM Camera Module 2 (IMX219, 0x1a)";
+		description = "J49 uses two CSI lanes and I2C3 at 0x1a.";
+	};
+
+	fragment@1 {
+		target = <&i2c3>;
+		__overlay__ {
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			camera1_imx219: camera1-imx219@1a {
+				reg = <0x1a>;
+			};
+		};
+	};
+};
+
+#include "rk3576-armsom-aim5-imx219-j49.dtsi"

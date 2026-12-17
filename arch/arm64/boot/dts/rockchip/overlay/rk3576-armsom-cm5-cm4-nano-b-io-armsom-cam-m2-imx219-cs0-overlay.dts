@@ -1,0 +1,23 @@
+/dts-v1/;
+/plugin/;
+
+/ {
+	metadata {
+		title = "CAM0 ArmSoM Camera Module 2 (IMX219, 0x1a)";
+		description = "CAM0 uses two CSI lanes and I2C4 at 0x1a.";
+	};
+
+	fragment@1 {
+		target = <&i2c4>;
+		__overlay__ {
+			#address-cells = <1>;
+			#size-cells = <0>;
+
+			camera_imx219: camera-imx219@1a {
+				reg = <0x1a>;
+			};
+		};
+	};
+};
+
+#include "rk3576-armsom-cm5-cm4-nano-b-io-imx219-cs0.dtsi"

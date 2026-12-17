@@ -37,6 +37,9 @@
 			status = "okay";
 			pinctrl-names = "default";
 			pinctrl-0 = <&i2c4m3_xfer>;
+			#address-cells = <1>;
+			#size-cells = <0>;
+
 			imx219: imx219@10 {
 				status = "okay";
 				compatible = "sony,imx219";
