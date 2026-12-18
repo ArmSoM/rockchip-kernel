@@ -55,99 +55,17 @@ if [ -n "${ARMSOM_MENUS:-}" ]; then
 	exit 0
 fi
 
-board_info() {
-	if [[ "$2" == "rk3576" ]]; then
-		case $1 in
-			armsom-sige5)
-				BOARD_NAME='armsom-sige5'
-				BOARD_DTB='rk3576-armsom-sige5.dtb'
-				BOARD_uEnv='uEnvarmsom-sige5.txt'
-				;;
-			armsom-cm5-io)
-				BOARD_NAME='armsom-cm5'
-				BOARD_DTB='rk3576-armsom-cm5-io.dtb'
-				BOARD_uEnv='uEnvarmsom-cm5-io.txt'
-				;;
-			armsom-aim5-io)
-				BOARD_NAME='armsom-aim5-io'
-				BOARD_DTB='rk3576-armsom-aim5-io.dtb'
-				BOARD_uEnv='uEnvarmsom-aim5-io.txt'
-				;;
-			armsom-cm5-cm4-nano-b-io)
-				BOARD_NAME='armsom-cm5-cm4-nano-b-io'
-				BOARD_DTB='rk3576-armsom-cm5-cm4-nano-b-io.dtb'
-				BOARD_uEnv='uEnvarmsom-cm5-cm4-nano-b-io.txt'
-				;;
-		esac
-	elif [[ "$2" == "rk3588" ||  "$2" == "rk3588s" ]]; then
-			case $1 in
-			armsom-sige7)
-				BOARD_NAME='armsom-sige7'
-				BOARD_DTB='rk3588-armsom-sige7.dtb'
-				BOARD_uEnv='uEnvarmsom-sige7.txt'
-				;;
-			armsom-sige7s)
-				BOARD_NAME='armsom-sige7s'
-				BOARD_DTB='rk3588s-armsom-sige7s.dtb'
-				BOARD_uEnv='uEnvarmsom-sige7s.txt'
-				;;
-			armsom-w3)
-				BOARD_NAME='armsom-w3'
-				BOARD_DTB='rk3588-armsom-w3.dtb'
-				BOARD_uEnv='uEnvarmsom-w3.txt'
-				;;
-			armsom-aim7-io)
-				BOARD_NAME='armsom-aim7-io'
-				BOARD_DTB='rk3588-armsom-aim7-io.dtb'
-				BOARD_uEnv='uEnvarmsom-aim7-io.txt'
-				;;
-			armsom-cm7s-io)
-				BOARD_NAME='armsom-cm7s-io'
-				BOARD_DTB='rk3588s-armsom-cm7s-io.dtb'
-				BOARD_uEnv='uEnvarmsom-cm7s-io.txt'
-				;;
-			*)
-				echo "Device ID Error !!!"
-				BOARD_NAME='armsom-sige7'
-				BOARD_DTB='rk3588-armsom-sige7.dtb'
-				BOARD_uEnv='uEnvarmsom-sige7.txt'
-				;;
-		esac
-	fi
-				
-
-	# Kernel-supplied custom carriers follow the DTB/uEnv naming convention.
-	# Existing board mappings above take precedence.
-	if [ -z "${BOARD_DTB:-}" ] &&
-	   [[ "$2" =~ ^rk[0-9]+[a-z]?$ ]] &&
-	   [[ "$1" =~ ^armsom-[a-z0-9]+(-[a-z0-9]+)*$ ]] &&
-	   [ -f "/boot/dtb/$2-$1.dtb" ] &&
-	   [ -f "/boot/uEnv/uEnv$1.txt" ]; then
-		BOARD_NAME="$1"
-		BOARD_DTB="$2-$1.dtb"
-		BOARD_uEnv="uEnv$1.txt"
-	fi
-
-	echo "BOARD_NAME:"$BOARD_NAME
-	echo "BOARD_DTB:"$BOARD_DTB
-	echo "BOARD_uEnv:"$BOARD_uEnv
-}
-
-board_id() {
-	SOC_type=$(cat /proc/device-tree/compatible | tr -d '\0' | cut -d, -f3)
-    BOARD_ID=$(cat /proc/device-tree/compatible | tr '\0' '\n' | head -1 | cut -d ',' -f2 | cut -d '-' -f2-)
-	echo "SOC_type:"$SOC_type
-}
-
-if [ -e /boot/build-host ]; then
-	echo "Install kernel package"
-else
-	board_id
-	board_info ${BOARD_ID} ${SOC_type}
-
-	if [ ! -L "/boot/uEnv/uEnv.txt" ] ; then
-		echo "ln -sf $BOARD_uEnv /boot/uEnv/uEnv.txt"
-		ln -sf $BOARD_uEnv /boot/uEnv/uEnv.txt
+# Old packages without a menu manifest must not switch an unknown
+# carrier to SiGE7. Leave existing selectors (including custom files) alone.
+if [[ ! -e /boot/build-host && ! -e /boot/uEnv/uEnv.txt && ! -L /boot/uEnv/uEnv.txt &&
+      -r /proc/device-tree/compatible ]]; then
+	IFS= read -r -d '' compatible < /proc/device-tree/compatible || :
+	dts=${compatible#*,}
+	if [[ $dts =~ ^rk[0-9]+[a-z]?-(armsom-[a-z0-9-]+)$ ]]; then
+		menu=uEnv${BASH_REMATCH[1]}.txt
+		if [[ -f /boot/dtb/$dts.dtb && -f /boot/uEnv/$menu ]]; then
+			ln -s -- "$menu" /boot/uEnv/uEnv.txt
+		fi
 	fi
 fi
 
