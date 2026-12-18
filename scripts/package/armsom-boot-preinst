@@ -1,0 +1,137 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Embedded in the linux-image preinst by armsom-boot-budget.sh.
+# This must also run on older installations without any SDK helper.
+
+# These assignments are embedded ahead of this fragment by builddeb.
+: "${armsom_release:?}" "${armsom_menus:?}" "${boot_bytes:?}" "${boot_inodes:?}"
+: "${root_bytes:?}" "${root_inodes:?}"
+
+armsom_error()
+{
+	printf 'linux-image-%s: %s\n' "$armsom_release" "$*" >&2
+	exit 1
+}
+
+armsom_check_space()
+{
+	local path=$1 bytes=$2 inodes=$3 stats block free ifree available
+	stats=$(stat -f -c '%S %a %d' -- "$path") || armsom_error "Cannot inspect $path"
+	read -r block free ifree <<< "$stats"
+	[[ $block =~ ^(1024|2048|4096)$ && $free =~ ^[0-9]+$ && $ifree =~ ^[0-9]+$ ]] ||
+		armsom_error "Unsupported filesystem statistics for $path: $stats"
+	available=$((block * free))
+	if (( available < bytes || ifree < inodes )); then
+		armsom_error "$path needs $bytes bytes and $inodes inodes, available $available bytes and $ifree inodes"
+	fi
+}
+
+# Only the SDK image builder may install onto a plain /boot directory.
+# The live first-boot installer also creates /boot/build-host, so that
+# marker alone must never suppress the partition checks.
+armsom_offline_build()
+{
+	local staged
+	[[ -f /boot/build-host && ! -e /boot/boot_init ]] || return 1
+	if [[ -r /proc/self/mountinfo ]]; then
+		awk '$5 == "/boot" { exit 1 }' /proc/self/mountinfo || return 1
+		[[ ! / -ef /proc/1/root ]] || return 1
+	fi
+	if [[ -f /run/armsom-image-build ]] && grep -qx chroot /run/armsom-image-build; then
+		return 0
+	fi
+	# Older rootfs builders stage the DEBs under /boot/kerneldeb.
+	for staged in /boot/kerneldeb/linux-image-"$armsom_release"_*.deb; do
+		[[ ! -s $staged || -L $staged ]] || return 0
+	done
+	return 1
+}
+
+# Resolve physical partitions using the kernel's mounted major:minor
+# numbers. Device names, labels and filesystem UUIDs may not be unique.
+armsom_partition()
+{
+	local id device
+	id=$(awk -v path="$1" '
+		$5 == path {
+			if (++found != 1 || $4 != "/" || $6 !~ /^rw(,|$)/) exit 1
+			if (path == "/boot" && $0 !~ / - ext[234] /) exit 1
+			print $3
+		}
+		END { if (found != 1) exit 1 }
+	' /proc/self/mountinfo) || return 1
+	[[ $id =~ ^[0-9]+:[0-9]+$ ]] || return 1
+	device=$(readlink -e "/sys/dev/block/$id") || return 1
+	[[ -r $device/partition ]] || return 1
+	printf '%s\n' "$device"
+}
+
+armsom_check_mount()
+{
+	local root boot arg number='' args
+	root=$(armsom_partition /) || armsom_error 'Cannot verify the running root partition'
+	boot=$(armsom_partition /boot) || armsom_error 'Expected a separate writable ext2/3/4 /boot'
+	[[ $boot != "$root" && ${boot%/*} == "${root%/*}" ]] ||
+		armsom_error 'Expected boot and root partitions on the same disk'
+	read -r -a args < /proc/cmdline || armsom_error 'Cannot read kernel command line'
+	for arg in "${args[@]}"; do
+		[[ $arg == boot_part=* ]] || continue
+		[[ -z $number && $arg =~ ^boot_part=[1-9][0-9]{0,2}$ ]] ||
+			armsom_error 'Invalid or duplicate boot_part argument'
+		number=${arg#*=}
+	done
+	if [[ -n $number ]]; then
+		grep -Fxq "$number" "$boot/partition" ||
+			armsom_error "Mounted /boot is not boot_part=$number"
+	else
+		grep -Fxq 'PARTNAME=boot' "$boot/uevent" ||
+			armsom_error 'No boot_part argument and /boot has no boot partition label'
+	fi
+}
+
+# Match the first board-specific entry without assuming a particular
+# vendor prefix. A non-ArmSoM EVB may still use the generic menu.
+armsom_check_board()
+{
+	local compatible menu
+	[[ -r /proc/device-tree/compatible ]] || return 0
+	while IFS= read -r -d '' compatible; do
+		[[ $compatible =~ ^[^,]+,rk[0-9]+[a-z]?-(armsom-[a-z0-9-]+)$ ]] || continue
+		menu=uEnv${BASH_REMATCH[1]}.txt
+		[[ " $armsom_menus " == *" $menu "* ]] ||
+			armsom_error "No $menu in this kernel package for $compatible"
+		return 0
+	done < /proc/device-tree/compatible
+}
+
+armsom_check_install()
+{
+	local rootdev bootdev target owner
+	[[ -d /boot && ! -L /boot ]] || armsom_error 'Expected a real /boot directory'
+	rootdev=$(stat -Lc %d /) || armsom_error 'Cannot identify root filesystem'
+	bootdev=$(stat -Lc %d /boot) || armsom_error 'Cannot identify boot filesystem'
+	if [[ $bootdev == "$rootdev" ]]; then
+		armsom_offline_build || armsom_error '/boot is not mounted, refusing kernel installation'
+		armsom_check_space / "$((boot_bytes + root_bytes))" "$((boot_inodes + root_inodes))"
+		return
+	fi
+	armsom_check_mount
+	armsom_check_board
+	# A new ABI has a different package name but shares unversioned
+	# boot files. Do not partially install it over an existing owner.
+	if [[ -f /boot/boot.cmd ]] && owner=$(dpkg-query -S /boot/boot.cmd 2>/dev/null) &&
+	   [[ $owner =~ ^(linux-image-[a-z0-9.+~-]+)(:[a-z0-9-]+)?:[[:space:]]/boot/boot\.cmd$ ]]; then
+		[[ ${BASH_REMATCH[1]} == "linux-image-$armsom_release" ]] ||
+			armsom_error "/boot/boot.cmd belongs to ${BASH_REMATCH[1]}. Use a matching kernel release or migrate with a full image."
+	fi
+	armsom_check_space /boot "$boot_bytes" "$boot_inodes"
+	# Usually all these paths share one filesystem. Charge the full
+	# non-boot payload on each to cover a separately mounted /usr.
+	for target in / /usr /lib /lib/modules /var/lib/dpkg; do
+		[[ -d $target ]] || continue
+		armsom_check_space "$target" "$root_bytes" "$root_inodes"
+	done
+}
+
+case "$1" in
+	install|upgrade) armsom_check_install ;;
+esac

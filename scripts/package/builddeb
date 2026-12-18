@@ -27,6 +27,7 @@ if_enabled_echo() {
 create_package() {
 	local pname="$1" pdir="$2"
 	local dpkg_deb_opts
+	shift 2
 
 	mkdir -m 755 -p "$pdir/DEBIAN"
 	mkdir -p "$pdir/usr/share/doc/$pname"
@@ -49,7 +50,13 @@ create_package() {
 	chmod -R ug-s "$pdir"
 
 	# Create the package
-	dpkg-gencontrol -p$pname -P"$pdir"
+	if [ "$pname" = "$packagename" ] && [ -n "$armsom_menus" ]; then
+		# The staged data is now final, including modules and documentation.
+		. "$srctree/scripts/package/armsom-boot-budget.sh"
+		armsom_prepare_preinst "$pdir" "$version" "$srctree/scripts/package" "$armsom_menus"
+		set -- "-DArmsom-Boot-Bytes=$boot_bytes" "-DArmsom-Boot-Inodes=$boot_inodes"
+	fi
+	dpkg-gencontrol -p"$pname" -P"$pdir" "$@"
 	dpkg-deb $dpkg_deb_opts ${KDEB_COMPRESS:+-Z$KDEB_COMPRESS} --build "$pdir" ..
 }
 
@@ -195,6 +202,12 @@ for menu in "$tmpdir"/boot/uEnv/uEnvarmsom-*.txt; do
 	printf '/boot/uEnv/%s\n' "$name" >> "$tmpdir/DEBIAN/conffiles"
 done
 if [ -n "$armsom_menus" ]; then
+	# Keep the conventional lookup path without duplicating the symbol
+	# table on the small extboot partition. U-Boot only loads the Image.
+	mkdir -p "$tmpdir/usr/lib/$packagename"
+	mv "$tmpdir/boot/System.map-$version" "$tmpdir/usr/lib/$packagename/System.map"
+	ln -s "/usr/lib/$packagename/System.map" "$tmpdir/boot/System.map-$version"
+
 	# The active selector belongs to the machine, not the kernel package.
 	rm -f "$tmpdir/boot/uEnv/uEnv.txt"
 	if [ -f "$tmpdir/boot/uEnv/uEnvArmsom.txt" ]; then
