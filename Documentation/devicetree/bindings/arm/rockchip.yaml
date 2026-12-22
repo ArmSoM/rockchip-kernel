@@ -40,6 +40,19 @@ properties:
           - const: anbernic,rg503
           - const: rockchip,rk3566
 
+      - description: ArmSoM AIM5 on the AIM-IO carrier
+        items:
+          - const: rockchip,rk3576-armsom-aim5-io
+          - const: rockchip,rk3576
+
+      - description: ArmSoM SiGE7, SiGE7S and W3
+        items:
+          - enum:
+              - rockchip,rk3588-armsom-sige7
+              - rockchip,rk3588-armsom-w3
+              - rockchip,rk3588s-armsom-sige7s
+          - const: rockchip,rk3588
+
       - description: Asus Tinker board
         items:
           - const: asus,rk3288-tinker
