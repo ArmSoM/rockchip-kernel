@@ -4,9 +4,9 @@
 / {
 	metadata {
 		title = "i2c0-m1";
-		compatible = "rockchip,rk3588s-armsom-sige7s", "rockchip,rk3588-armsom-w3";
+		compatible = "rockchip,rk3588-armsom-w3";
 		exclusive = "i2c0", "GPIO4_C5", "GPIO4_C6";
-		description = "SiGe7 uses I2C0-M2 for its CPU core regulators.";
+		description = "Do not remap I2C0 on W3. Its CPU regulators use I2C0-M2.";
 	};
 
 

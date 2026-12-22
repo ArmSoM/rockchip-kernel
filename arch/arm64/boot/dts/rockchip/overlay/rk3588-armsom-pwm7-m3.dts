@@ -4,6 +4,7 @@
 / {
 	metadata {
 		title = "pwm7-m3";
+		compatible = "rockchip,rk3588-armsom-sige7", "rockchip,rk3588-armsom-w3";
 		exclusive = "pwm7", "GPIO4_C6";
 		description = "SiGe7 J4: PWM on pin 27.";
 	};
