@@ -189,9 +189,18 @@ if is_enabled CONFIG_ARCH_ROCKCHIP; then
 	cp $uenv_patch/${version##*-}/*.txt "$tmpdir/boot/uEnv"
 	cp $uenv_patch/boot.cmd "$tmpdir/boot/"
 	mkimage -T script -C none -d $tmpdir/boot/boot.cmd $tmpdir/boot/boot.scr
-	main_version=$(echo "${version}" | cut -d'.' -f1,2)
-	sed -i "s/^uname_r=.*/uname_r=${version}/" $tmpdir/boot/uEnv/uEnv*.txt
-	#sed -i "/^uname_r=.*/a initrd=initrd-${main_version}" $tmpdir/boot/uEnv/uEnv*.txt
+	sed -i "s/^uname_r=.*/uname_r=${version}/" "$tmpdir"/boot/uEnv/uEnv*.txt
+	# Apply the SDK defaults to staged menus before generating DEB checksums.
+	case "${ARMSOM_LOG_ARGS:-}" in
+	'') ;;
+	'quiet loglevel=4'|loglevel=5)
+		sed -E -i '/^cmdline="/ {
+			s/^cmdline="earlyprintk /cmdline="/
+			s/ (quiet )?loglevel=[0-9]+( |")/ '"$ARMSOM_LOG_ARGS"'\2/
+		}' "$tmpdir"/boot/uEnv/uEnv*.txt || exit 1
+		;;
+	*) echo "Invalid kernel console arguments" >&2; exit 1 ;;
+	esac
 fi
 
 for menu in "$tmpdir"/boot/uEnv/uEnvarmsom-*.txt; do
