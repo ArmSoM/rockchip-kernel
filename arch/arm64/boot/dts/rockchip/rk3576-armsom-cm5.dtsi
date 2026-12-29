@@ -68,6 +68,10 @@
 	status = "okay";
 };
 
+&hdmi {
+	enable-gpios = <&gpio4 RK_PC6 GPIO_ACTIVE_HIGH>;
+};
+
 &i2c2 {
 	status = "okay";
 
