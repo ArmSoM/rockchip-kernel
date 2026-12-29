@@ -45,7 +45,7 @@
 
 	wireless_wlan: wireless-wlan {
 		compatible = "wlan-platdata";
-		wifi_chip_type = "rtl8852bs";
+		wifi_chip_type = "ap6275s";
 		clocks = <&hym8563>; //如果使用hym8563，只能配置一个
 		clock-names = "ext_clock";
 		pinctrl-names = "default";
