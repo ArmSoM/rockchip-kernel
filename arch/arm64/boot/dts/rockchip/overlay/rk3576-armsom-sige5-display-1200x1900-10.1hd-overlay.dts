@@ -222,12 +222,12 @@
 				disp_timings0: display-timings {
 					native-mode = <&dsi1_timing0>;
 					dsi1_timing0: timing0 {
-						clock-frequency = <160000000>;
+						clock-frequency = <148500000>;
 						hactive = <1200>;
 						vactive = <1920>;
-						hfront-porch = <80>;
+						hfront-porch = <44>;
 						hsync-len = <1>;
-						hback-porch = <60>;
+						hback-porch = <32>;
 						vfront-porch = <35>;
 						vsync-len = <1>;
 						vback-porch = <25>;
@@ -288,7 +288,7 @@
 		target = <&vp1>;
 		__overlay__ {
 			assigned-clocks = <&cru DCLK_VP1_SRC>;
-			assigned-clock-parents = <&cru PLL_VPLL>;
+			assigned-clock-parents = <&cru PLL_GPLL>;
 		};
 	};
 
